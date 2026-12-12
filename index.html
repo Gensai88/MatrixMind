@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>MatrixMind</title>
+    <meta name="theme-color" content="#0F172A">
+    <link rel="icon" href="/matrixmind.svg" type="image/svg+xml">
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('matrixmind-theme') === 'dark' ? 'dark' : 'light';
+      } catch { document.documentElement.dataset.theme = 'light'; }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

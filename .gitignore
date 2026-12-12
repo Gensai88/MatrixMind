@@ -1,0 +1,40 @@
+node_modules/
+dist/
+coverage/
+.vite/
+
+# Local environment, credentials, and keys
+.env
+.env.*
+!.env.example
+.npmrc
+.netrc
+_netrc
+.ssh/
+.aws/
+credentials*.json
+secrets*.json
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local tooling and generated files
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+*.swp
+*~
+tmp/
+temp/
+
+# Private academic material and personal records (keep local copies)
+MATH 018 LE2.pdf
+*.pdf
+private/
+personal/

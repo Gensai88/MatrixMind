@@ -1,0 +1,38 @@
+import {
+  LayoutDashboard, Grid2X2, ListFilter, Waypoints, SquareFunction,
+  FlipHorizontal2, GraduationCap, Layers3, History, Info, Printer, Gamepad2, Axis3D,
+} from 'lucide-react';
+
+export const dashboard = { title: 'Dashboard', path: '/', icon: LayoutDashboard };
+export const calculators = [
+  { id: 'matrix', title: 'Matrix Calculator', path: '/matrix', icon: Grid2X2, tone: 'violet', phase: 4,
+    description: 'Add, multiply, transpose, and scale matrices.', formula: String.raw`A+B=\begin{bmatrix}a+e&b+f\\c+g&d+h\end{bmatrix}` },
+  { id: 'rref', title: 'RREF Calculator', path: '/rref', icon: ListFilter, tone: 'blue', phase: 6,
+    description: 'Reduce a matrix using elementary row operations.', formula: String.raw`A\xrightarrow{\mathrm{RREF}}\begin{bmatrix}1&0&a\\0&1&b\end{bmatrix}` },
+  { id: 'system', title: 'Linear System Solver', path: '/systems', icon: Waypoints, tone: 'teal', phase: 7,
+    description: 'Find solutions to a system of linear equations.', formula: String.raw`A\mathbf{x}=\mathbf{b}` },
+  { id: 'determinant', title: 'Determinant Calculator', path: '/determinant', icon: SquareFunction, tone: 'amber', phase: 8,
+    description: 'Find the determinant of a square matrix.', formula: String.raw`\det(A)=ad-bc` },
+  { id: 'inverse', title: 'Matrix Inverse Calculator', path: '/inverse', icon: FlipHorizontal2, tone: 'rose', phase: 9,
+    description: 'Find an inverse through row reduction.', formula: String.raw`[\,A\mid I\,]\longrightarrow[\,I\mid A^{-1}\,]` },
+];
+export const practice = { title: 'Practice Mode', path: '/practice', icon: GraduationCap, tone: 'indigo',
+  description: 'Practice choosing pivots and making row operations.', formula: String.raw`R_2\leftarrow R_2-kR_1` };
+export const applications = { title: 'Real-World Applications', path: '/applications', icon: Layers3 };
+export const historyPage = { title: 'Calculation History', path: '/history', icon: History };
+export const about = { title: 'About', path: '/about', icon: Info };
+export const navGroups = [
+  { label: 'Main', items: [dashboard] },
+  { label: 'Calculators', items: calculators },
+  { label: 'Learning', items: [practice, applications] },
+  { label: 'Other', items: [historyPage, about] },
+];
+
+export const scenarios = [
+  { id: 'printing', title: 'Printing Business Cost Calculator', icon: Printer, tone: 'violet',
+    description: 'Use order totals to find the unit costs of notebook products.', concept: 'Systems of equations' },
+  { id: 'gaming', title: 'Gaming Hardware Sales Calculator', icon: Gamepad2, tone: 'blue',
+    description: 'Combine product quantities and prices to model sales revenue.', concept: 'Matrix multiplication' },
+  { id: 'geometry', title: 'Geometric Transformation Visualization', icon: Axis3D, tone: 'teal',
+    description: 'Map shape coordinates through rotation, reflection, and scaling.', concept: 'Linear transformations' },
+];
