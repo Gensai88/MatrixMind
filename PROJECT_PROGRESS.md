@@ -88,6 +88,8 @@ The final production build passed with separate app and dashboard bundles. The f
 
 ## Public repository handoff
 
+- Published [Gensai88/MatrixMind](https://github.com/Gensai88/MatrixMind) on public `main`. The requested initialization commit is `be08e65`. Anonymous access, the rendered README, five screenshot URLs, and the 44-file tree were verified. A separate fresh public clone passed `npm ci` and `npm run build`. Git uses the Windows certificate store for this checkout; TLS verification remains enabled.
+- Dependency audit: one [low-severity KaTeX advisory](https://github.com/advisories/GHSA-238p-pmpm-9mq7), no moderate/high/critical findings at publication. The dashboard renders developer-defined formulas, not user-entered TeX. Review a patched KaTeX release (0.18.2 or later) and retest the formula cards in a separate dependency change; no package versions were changed for publication.
 - [README](./README.md): public setup, mathematical foundations, actual features, screenshots, roadmap, and contribution workflow. [AGENTS.md](./AGENTS.md) preserves the one-phase workflow and requires both documents to stay in sync.
 - Direct runtime dependencies: React/React DOM 19.3.1, React Router DOM 7.18.7, KaTeX 0.16.47, Lucide React 0.577.0, and Inter via Fontsource 5.3.2. Development: Vite 7.3.8 and its React plugin 5.2.0. No backend, required environment variables, test runner, or solver library.
 - Verification at handoff: installed dependency tree inspected; development URL returned HTTP 200; dashboard, calculator controls, and theme were exercised for the five [screenshots](./docs/screenshots/); production build passed. No automated tests or test script exist yet. The public repository is source code, not a hosted website.
