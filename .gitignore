@@ -2,6 +2,7 @@ node_modules/
 dist/
 coverage/
 .vite/
+.vercel/
 
 # Local environment, credentials, and keys
 .env
