@@ -33,7 +33,7 @@
 .dimension-row,.actions,.calculate { display:flex; gap:10px; flex-wrap:wrap; align-items:center }.dimension-row { margin:14px 0 }.dimension-row .field { flex:1; min-width:92px }
 .matrix-field { margin:15px 0; padding:0; min-width:0; border:0 }.matrix-field legend { padding:0; font-size:.86rem; font-weight:640; margin-bottom:7px }
 .matrix-scroll { overflow:auto; padding:8px 4px 12px; max-width:100% }
-.matrix-brackets { width:max-content; max-width:none; border-inline:2px solid var(--muted-icon); border-radius:6px; padding:4px 8px; display:grid; grid-template-columns:repeat(var(--cols),3.1rem); gap:6px }
+.matrix-brackets { width:max-content; max-width:none; border-inline:2px solid var(--muted-icon); border-radius:6px; padding:4px 8px; display:grid; grid-template-columns:repeat(var(--cols),5rem); gap:6px }
 .matrix-brackets input { text-align:center; font-variant-numeric:tabular-nums; height:36px }.matrix-brackets .constant { border-left:3px solid var(--accent) }
 .button { display:inline-flex; justify-content:center; align-items:center; gap:7px; font-size:.84rem; font-weight:610; padding:9px 13px; background:var(--surface); border:1px solid var(--border); border-radius:8px }
 .button:hover { background:var(--subtle) }.button.primary { background:var(--purple); color:white; border-color:transparent }.button.primary:hover { background:var(--hover-purple) }.button:disabled { opacity:.62 }
@@ -48,3 +48,6 @@
   .tool-card { padding:16px }.tool-card p { margin-bottom:12px }.dash-section { margin-top:23px }.page-intro { gap:10px }
   .section-head h2,.dash-section>h2 { font-size:1.19rem }.empty-state { padding:16px }
 }
+.matrix-hint { color:var(--secondary); font-size:.82rem; line-height:1.5 }
+.input-error { color:var(--text); font-size:.82rem; margin-top:5px }
+.panel input[aria-invalid="true"] { border:2px solid var(--error) }

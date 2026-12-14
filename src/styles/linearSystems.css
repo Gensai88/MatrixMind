@@ -1,0 +1,13 @@
+.matrix-brackets.equation-grid { border: 0; padding: 4px 0; grid-template-columns: repeat(var(--cols), max-content); gap: 9px 6px; }
+.equation-term { display: flex; gap: 6px; align-items: center; }
+.equation-term input { width: 4.5rem; }
+.system-story, .system-known, .system-back { border-left: 3px solid var(--accent); padding: 10px 14px; background: var(--subtle); }
+.system-known { border-color: var(--source); color: var(--source); }
+.system-back { border-color: var(--target); }
+.system-method { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+.system-output .rref-system { margin-top: 12px; }
+.system-output summary { cursor: pointer; padding: 4px 0; }
+.system-pass { color: #12734c; }
+[data-theme="dark"] .system-pass { color: #84e7b8; }
+.rref-fields .field { max-width: 100%; }
+.rref-fields select { max-width: 100%; }

@@ -1,0 +1,13 @@
+.input-guide { margin-top:14px }
+.matrix-brackets input[data-highlighted="true"] { background:var(--active-bg); border-color:var(--accent) }
+.result-grid { grid-template-columns:repeat(var(--cols),minmax(3.5rem,max-content)) }
+.result-grid button { background:var(--subtle); color:var(--text); border:1px solid var(--border); padding:8px; border-radius:7px; max-width:12rem; overflow-wrap:anywhere; font-variant-numeric:tabular-nums }
+.result-grid button[aria-pressed="true"] { background:var(--active-bg); border-color:var(--accent); color:var(--accent) }
+.cell-detail { padding:14px; background:var(--subtle); border-radius:9px; margin:10px 0 }
+.cell-detail p { font-size:.85rem; color:var(--secondary); margin:.4rem 0 }
+.math-line { overflow-x:auto; padding:6px 1px; max-width:100% }
+.work-list { display:grid; gap:8px; min-width:0 }
+.work-list h3 { margin-top:8px }
+.work-list details { border-top:1px solid var(--border); padding:8px 0; min-width:0 }
+.work-list summary { cursor:pointer; color:var(--accent); font-size:.88rem; font-weight:600 }
+.result-column textarea { width:100%; margin-top:8px; background:var(--surface); color:var(--text) }

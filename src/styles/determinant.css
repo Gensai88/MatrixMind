@@ -1,0 +1,5 @@
+.det-answer { color: var(--accent); font-size: 1.45rem; }
+.det-marked td[data-removed="true"] { border-style: dashed; color: var(--secondary); background: var(--subtle); }
+.det-marked td[data-selected="true"], .row-matrix button[aria-pressed="true"] { outline: 2px solid var(--accent); color: var(--accent); background: var(--active-bg); font-weight: 700; }
+.det-marked td[data-removed="true"]:not([data-selected="true"]) { text-decoration: line-through; }
+.rref-solution .det-marked .math-line { padding: 2px; }

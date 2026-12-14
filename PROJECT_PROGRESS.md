@@ -1,6 +1,237 @@
 # MatrixMind — project progress
 
-**December 13, 2026 · Phases 0, 1, and 2 complete and approved.** This handoff covers public repository preparation only. Next development phase: **Phase 3 — Fraction Arithmetic and Matrix Input**, after the student requests it. No solver or exact fraction algorithm is implemented.
+**Release status: Phases 0–9 complete and verified. Phase 10 is next and pending approval.** The student authorized publishing the core calculators through Phase 9; this does not authorize Phase 10 development.
+
+| Completed phases | Delivered | Source and file inventories |
+| --- | --- | --- |
+| 0–2 | Requirements and roadmap; local Vite/React setup; responsive routing, themes and dashboard | [Interface and navigation](#phase-2--interface-and-navigation) |
+| 3–5 | Exact rational arithmetic, editable matrix grids, five basic operations and manual elementary row operations | [Fraction and input](#phase-3--fraction-arithmetic-and-dynamic-matrix-input), [basic operations](#phase-4--basic-matrix-operations), [row workspace](#phase-5--elementary-row-operations) |
+| 6–7 | Automatic RREF, rank classification, Gaussian elimination, back substitution, parametric solutions and verification | [RREF](#phase-6--automatic-rref-calculator), [systems](#phase-7--gaussian-elimination-and-linear-systems) |
+| 8–9 | Three determinant algorithms, two inverse algorithms, method comparison and exact identity-product verification | [Determinants](#phase-8--determinant-calculator), [inverses](#phase-9--matrix-inverse-calculator) |
+
+**Release verification:** reran the 50 inverse tests, then all 318 tests (8 suites, 0 failures) and the production build. No lint script is configured. Browser checks covered navigation, theme persistence, decimal-to-fraction input, a manual row scaling, RREF, system verification, determinant comparison and inverse verification, without observed console errors. The release includes the Phase 3–9 source, Vitest suites and locked dependencies, and the actual calculator screenshots. The sections below retain the historical records for individual phases; their former approval gates are not the current release status.
+
+**Remaining:** Phase 10 shared visualization improvements, 11 practice mode, 12 interactive applications, 13 persistent history/PDF export, 14 testing and optimization, and 15 final documentation/presentation. Current size limits, decimal display behavior, session-only calculations and the previously noted dependency advisory are listed in the [README](./README.md#known-limitations). No later-phase work is included.
+
+## Phase 9 — Matrix Inverse Calculator
+
+[Local calculator](http://127.0.0.1:5173/inverse) · [Actual two-sided verification screenshot](./docs/screenshots/inverse-calculator.png). An inverse undoes a transformation. For a square matrix this requires full rank: if two different inputs map to the same output, no inverse can tell them apart.
+
+### Source walkthrough and file inventory
+
+| Files | What to follow |
+| --- | --- |
+| New [inverse.js](./src/math/inverse.js); updated [rref.js](./src/math/rref.js) and [rowOperations.js](./src/math/rowOperations.js) | Validate square input, compute an exact determinant, then dispatch. In block mode the existing row engine accepts two square halves through 10 × 20. Pivot search and the final form check stop at the left boundary, while swapping, scaling, and replacing affect every entry. The singular result retains its rank, missed columns and entire row-operation trace. Ordinary RREF and linear-system workspaces keep their previous boundaries. |
+| New [inverse page](./src/pages/InverseCalculator.jsx), [example inputs](./src/data/inverseExamples.js), [result and verification](./src/components/InverseResult.jsx), [walkthroughs](./src/components/InverseWalkthrough.jsx); updated [router](./src/App.jsx) | Seven editable examples, two methods, square grid, copy, notation, navigation and comparison. Verification reuses the Phase 4 multiplication engine and its selected-cell dot product display for each product. |
+| Updated [RowMatrix](./src/components/RowMatrix.jsx), [RrefSummary](./src/components/RrefSummary.jsx), [RrefSolution](./src/components/RrefSolution.jsx), [DeterminantTerms](./src/components/DeterminantTerms.jsx) | Place the divider at the actual block boundary, show the right-block column labels and per-entry computations, and make the existing highlighted minor matrix keyboard-selectable in the inverse tool. |
+| New [inverse tests](./src/tests/inverse.test.js) and [screenshot](./docs/screenshots/inverse-calculator.png); updated [README](./README.md) and this log | Regression matrices, algebraic properties, singular outcomes and review materials. No new dependencies. |
+
+**Gauss–Jordan walkthrough.** Start with the identity because it records what the row operations do: if their combined effect is E, they turn [A | I] into [EA | E]. If EA = I, then E is the inverse. For A = [2, 1; 5, 3], scale R1 by 1/2, add −5R1 to R2, scale R2 by 2, then add −(1/2)R2 to R1. The left becomes identity and the right becomes [3, −1; −5, 2]. The test checks both full rows at **each** intermediate step. Skipping a missing coefficient pivot is allowed; using a pivot in the identity block to manufacture full rank is not.
+
+**Adjugate walkthrough.** Compute det(A) using the Phase 8 expansion tree. If zero, stop before taking its reciprocal. Otherwise delete each row i and column j to get its minor determinant, apply the sign $(-1)^{i+j}$, transpose the cofactor matrix C, and scale by $1/\det(A)$. For the example above the minor values are [3, 5; 1, 2], the cofactors [3, −5; −1, 2], and their transpose [3, −1; −5, 2]. Here det(A) = 1. For a nonzero 1 × 1 input [a], the deleted matrix is empty, its determinant is 1 by convention, and the inverse is [1/a].
+
+**Verification.** Compute both products from the original entries and the calculated inverse, never by inserting a prebuilt identity as the answer. For the example, the top-left entry of the first product is 2(3) + 1(−5) = 1; the top-right is 2(−1) + 1(2) = 0. Check all diagonal entries for one and every other entry for zero using exact fractions. Separately, the determinant engine computes the determinant of the result and compares it with the reciprocal of the original determinant.
+
+**Checks completed:** 63 Phase 8 focused tests passed before edits. The focused RREF + inverse run passed 94 cases, including 50 new inverse tests; all **318 tests** and the production build passed. No lint script is configured. Tests cover all seven examples, 1–5 and 10 × 10 inputs, singular and zero matrices, fractional/decimal entries, swaps, block boundaries, snapshot replay and input immutability. They check two-sided identity, double inversion, reversed product order, transpose and reciprocal determinant. Browser checks exercised all seven examples with both methods (14 calculations), exact comparisons and both identity products for every invertible case. Both methods returned no inverse for the singular example. No console or runtime errors were reported in the example runs. The 5 × 5 exam matrix gave det(A) = 256 and det(A⁻¹) = 1/256.
+
+**Manual review checklist**
+
+- Load Basic 2×2, calculate, and compare the four augmented snapshots with the walkthrough. Try first/previous/next/last, show/hide all, restart and elementary notation.
+- Load Fractional answer. In the adjugate walkthrough click an off-diagonal entry, inspect its deleted row/column and negative cofactor, expand/collapse the minor, and browse all four cofactors. Compare the resulting matrices.
+- Verify both products and select different cells. Switch to decimal view and copy: clipboard values remain exact. Edit an input and confirm the old answer disappears.
+- Load Singular matrix and Identity matrix: neither should display fictitious operations or a false inverse. Try randomize, clear, 1/0 and a 10 × 10 input. Check both themes; on a 390px viewport the full 20-column step matrix scrolled inside its panel without page overflow.
+
+**Limits and next phase.** Gauss–Jordan supports orders 1–10. Adjugates and comparisons stop at order 5 because each entry requires a minor determinant. Inputs allow up to 132 characters per cell and 64 digits per reduced numerator or denominator. Decimal display may round to six places; calculations, dot products and copied TSV remain exact. Drafts and walkthroughs are not saved history. Phase 10 can reuse the independent row snapshots, cofactor trees and multiplication terms; it has not started. The student approved Phase 8; AI assisted Phase 9 implementation, verification, screenshot and documentation. No student implementation is claimed.
+
+### Five instructor defense questions
+
+1. **Why apply each row operation to both blocks?** The left block becomes EA and the right becomes EI. Changing the left alone would lose the record E needed to undo A.
+2. **Why not pivot on the right when the left column has no pivot?** Only the original matrix determines invertibility. A right-side pivot cannot increase the rank of A.
+3. **Why transpose the cofactors?** In $AC^T$, a diagonal entry expands det(A) along a row. An off-diagonal entry uses one row with the cofactors of another; that is the determinant of a matrix with a repeated row, hence zero. Thus $AC^T=\det(A)I$.
+4. **What does a zero determinant mean for both methods?** A is rank-deficient: Gauss–Jordan cannot produce identity on the left, and the adjugate formula would divide by zero. Singularity is a valid answer, not an input error.
+5. **Why check identity products if the reciprocal determinant matches?** A determinant is only one number; different matrices can share it. The two products test the actual undoing transformation entry by entry.
+
+**Student exercise:** write a regression test for [1, 2; 0, 1]. Predict the sign of the off-diagonal inverse entry, then verify the cancellation in both product orders. Share the test for review.
+
+## Phase 8 — Determinant Calculator
+
+[Local calculator](http://127.0.0.1:5173/determinant) · [Actual comparison screenshot](./docs/screenshots/determinant-calculator.png). The determinant is a signed scale factor: its magnitude measures how much a transformation scales volume, and a negative sign means orientation reverses. A zero determinant means volume collapses, the rows and columns are dependent, and the transformation cannot be inverted. The ordinary determinant compares volumes **in the same dimension**, which is why the matrix must be square.
+
+### Source walkthrough and file inventory
+
+| Files | How they work |
+| --- | --- |
+| New [determinant.js](./src/math/determinant.js); updated [rref.js](./src/math/rref.js) | Validate the square, copy the input, then dispatch by method. Keep a nonzero diagonal pivot; otherwise take the first nonzero below. Call the existing Gaussian elimination loop and exact Phase 5 row operations. Record complete before/after matrices and cumulative swap sign. A missing pivot guarantees zero determinant, but finish the trailing block so U really is triangular. |
+| New [cofactorExpansion.js](./src/math/cofactorExpansion.js) | Delete a row and column, multiply entry × checkerboard sign × child determinant, then sum. Expand along the chosen line or maximize zeros (rows first on ties). Skip branches with a zero coefficient. The base cases are a single entry and ad − bc. |
+| New [permutations.js](./src/math/permutations.js) | Build permutations one unused column at a time and undo the choice before trying the next. Count pairs of positions i < j for which the columns are reversed. Store the entries, inversion pairs, product and signed contribution. |
+| New [calculator page](./src/pages/DeterminantCalculator.jsx), [examples](./src/data/determinantExamples.js), [elimination view](./src/components/DeterminantElimination.jsx), [term views](./src/components/DeterminantTerms.jsx), [styles](./src/styles/determinant.css); updated [router](./src/App.jsx) | Shared editable grid, exact result and clipboard, classification, comparisons, sign tracker, expandable minors and paginated selectable permutations. Input changes invalidate prior results. |
+| New [StepControls](./src/components/StepControls.jsx); updated [SystemWalkthrough](./src/components/SystemWalkthrough.jsx) and [RrefSolution](./src/components/RrefSolution.jsx) | Share first/previous/next/last, restart and show-all controls. Reuse highlighting without suggesting that determinant elimination prefers unit pivots. |
+| New [determinant tests](./src/tests/determinant.test.js) and [screenshot](./docs/screenshots/determinant-calculator.png); updated [README](./README.md) and this log | Regression matrices, determinant laws, handoff and test results. No new dependencies. |
+
+### Formulas and worked checks
+
+- **Elimination:** to clear entry t with pivot p, add k = −t/p times the pivot row. Replacement preserves the determinant; each interchange reverses its sign; scaling by k would multiply it by k, so we do not scale. With s interchanges, $\det(A)=(-1)^s\prod_i u_{ii}$. The exam matrix takes ten replacements, zero swaps and diagonal entries 1, −5, 31/5, −3/31, 256/3. Their product ends −31 → 3 → **256**. In contrast, [0, 2; 3, 4] needs one swap: the triangular product is 6, so the original determinant is **−6**.
+- **Cofactors:** along row i, $\det(A)=\sum_j a_{ij}(-1)^{i+j}\det(M_{ij})$; for a fixed column sum over i instead. The fractional example gives (1/2)(1/5) − (1/3)(1/4) = 1/10 − 1/12 = **1/60**.
+- **Leibniz:** $\det(A)=\sum_\sigma(-1)^{\mathrm{inv}(\sigma)}\prod_i a_{i,\sigma(i)}$. In the sparse exam matrix, only the one-based column sequence (5, 1, 2, 4, 3) survives. Five inversions give a minus sign; 4 × 2 × 4 × 3 × 2 = 192, hence **−192**.
+- **Cost:** elimination updates a shrinking block per pivot, about O(n³) arithmetic operations. Dense cofactor expansion branches factorially but can skip zeros. Signed permutation expansion always visits n! terms, with additional work for each product and its inversions. Counts are different units, not measured runtimes.
+
+**Verification:** 53 previous-phase focused tests passed. All 63 new determinant cases and all **268 tests** passed; production build passed. No lint script is configured. The exam regression checks all ten row choices/multipliers and every final triangular entry. Tests replay independent snapshots, check multiple swaps, transpose/product/scaling and row-operation laws, and cover orders 1–5, 10 × 10 elimination, rectangular rejection, decimals, fractions, singular and triangular cases. Browser checks solved all seven examples with each method (21 runs) and compared results. No browser console or runtime errors were reported during those runs.
+
+**Manual review checklist**
+
+- Load the elimination exam; check the tenth step in elementary notation: E₅₄(−127/3). Compare all three exact answers. Try the required-swap example and watch the sign tracker.
+- Expand the 5 × 5 example along a column, move between signs and entries, and open a nonzero minor. Try automatic line selection on a sparse matrix.
+- For the permutation exam, move to the next table page, show all 120 terms, then hide zero products: one term and five selected entries remain. Inspect its inversion pairs.
+- Toggle formats on 1/60 and copy: display may round, clipboard stays exact. Try randomize, clear, invalid 1/0, both themes and 10 × 10 on mobile. A 390px preview showed no page overflow for a 100-cell input or the permutation table.
+
+**Limits and handoff:** elimination supports 1–10; cofactor and permutation walkthroughs stop at 5, where 5! = 120. Base cases are shown directly. Inputs use the existing integer/fixed-decimal/fraction syntax, up to 132 characters per entry; blanks mean zero. Decimal display rounds to six places as needed. Drafts are not persistent history. Phase 9 can reuse the result's exact determinant and invertibility flag; no inverse calculation was added. Student approved Phase 7; AI assisted Phase 8 coding, testing, browser checks, documentation and screenshot. No student implementation is claimed.
+
+### Five defense questions
+
+1. **Why multiply the diagonal only after triangularization?** Every nonidentity permutation selects at least one entry below the diagonal of an upper triangular matrix. Its product vanishes; only the diagonal product survives.
+2. **Why do swaps change the sign but replacements do not?** The determinant alternates in its rows, so interchanging two reverses orientation. By linearity in a row, adding k times another row adds a term with two identical rows; that term is zero.
+3. **What makes a good line for cofactor expansion?** Many zeros. Each zero entry cancels a whole term regardless of its minor, so skipping that branch saves work.
+4. **What does inversion parity tell us?** An adjacent interchange changes the parity of the number of reversed pairs. Even parity gives +1 and odd parity −1, so the sign is determined without guessing.
+5. **Does a zero on the original diagonal prove singularity?** No. Search below it first: a swap can provide a pivot. A zero on the *finished triangular diagonal* does prove singularity because its product vanishes.
+
+**Student exercise:** add a test for the 3 × 3 reverse identity matrix. Predict its determinant by counting inversions and again by counting row interchanges. Share your test for review.
+
+## Phase 7 — Gaussian elimination and linear systems
+
+[Local solver](http://127.0.0.1:5173/systems) · [Actual comparison screenshot](./docs/screenshots/linear-system-solver.png). Choose equations or an augmented matrix, enter up to ten equations and ten variables, and solve with either method. Mode changes preserve drafts and solutions; mathematical edits invalidate results. Eight editable examples include a printing business: a row's coefficients are quantities, its RHS is an order total, and the unknowns are the two unit prices (PHP 70 and PHP 180 for the supplied orders).
+
+### Implementation and source walkthrough
+
+| Files | What to follow |
+| --- | --- |
+| New [LinearSystemSolver](./src/pages/LinearSystemSolver.jsx), [systemExamples](./src/data/systemExamples.js), [linearSystems.css](./src/styles/linearSystems.css); updated [MatrixDraft](./src/components/MatrixDraft.jsx), [router](./src/App.jsx), [About](./src/pages/WorkspacePages.jsx) | Equation labels change the presentation, not the underlying cells. The RHS keeps its own key when resizing. Inputs are parsed and validated before running a pure JavaScript solver. |
+| Updated [rref.js](./src/math/rref.js); new [gaussianElimination.js](./src/math/gaussianElimination.js) | Both methods share pivot selection, rank classification, fraction operations, and individual Phase 5 row snapshots. Forward mode never scales a row; its target loop starts **below** the pivot. A final RHS pivot can order contradictory rows into augmented REF, but never represents a variable. Reduced mode retains the Phase 6 normalization and whole-column clearing. |
+| New [linearSystemSolver.js](./src/math/linearSystemSolver.js) | Dispatch to Gaussian/back substitution or the existing RREF solver. Build a base point and one vector per free variable. Verify against the original equations; compare by testing affine containment in both directions, independently of parameter names. |
+| New [SystemSolution](./src/components/SystemSolution.jsx), [SystemWalkthrough](./src/components/SystemWalkthrough.jsx), [systemNotation](./src/utils/systemNotation.js); updated [RrefSolution](./src/components/RrefSolution.jsx), [RrefSummary](./src/components/RrefSummary.jsx) | Reuse the Phase 6 row visualization, before/after matrices, notation switch, bracket matrices and classification display. The step cursor then advances through the actual back substitutions. Display formatting never changes arithmetic or the exact copied answer. |
+| New [linearSystemSolver.test.js](./src/tests/linearSystemSolver.test.js), [screenshot](./docs/screenshots/linear-system-solver.png); updated [README](./README.md) and this log | Tests cover both methods, equations and directions, counts, forms, snapshots, errors, and comparison. No new dependencies. |
+
+**Trace the beginner system.** With rows [2, 3 | 4] and [3, 2 | 7], the forward multiplier is −3/2. Replacing R2 gives [0, −5/2 | 1]. The last equation gives y = 1 ÷ (−5/2) = −2/5. In the first, 2x + 3(−2/5) = 4, so 2x = 26/5 and x = 13/5. Verification gives 26/5 − 6/5 = 4 and 39/5 − 4/5 = 7. Gaussian took one replacement and two substitutions. Gauss–Jordan took four elementary operations and no substitutions. The counts describe this input; they are not speed measurements.
+
+**Rank and parameters.** For n variables, rank(A) < rank([A|b]) gives a contradiction 0 = c with c nonzero; stop before dividing. Equal ranks of n give a unique solution. Equal ranks less than n leave n − rank(A) independent free variables. Back substitution stores each unknown as an array [constant, coefficient of t₁, coefficient of t₂, …]. Subtract the known terms component by component, then divide all entries by the pivot. For x + 2y = 4, this gives (x,y) = (4,0) + t(−2,1). Check A(4,0) = b and A(−2,1) = 0. By linearity every t gives a solution; the free coordinate accounts for every possibility.
+
+**Verification performed:** all 152 pre-existing tests passed before edits. All 53 focused Phase 7 tests and all 205 tests passed; production build passed. No lint command is configured. Browser checks solved and compared all eight examples with both methods, verified each solution or contradiction, switched input views both ways, checked missing constants and invalid fractions, copy, decimal/elementary display, step navigation and stale-result clearing. A random 10-equation, 10-variable input and its comparison fit a 390px mobile viewport without page overflow; checked tablet and desktop widths and both themes. No runtime or console errors were reported during the 16 example solves.
+
+**Manual review checklist**
+
+- Load Basic unique solution. Switch input views, change a constant, and switch back. Reload the example, solve, navigate through all three Gaussian steps, then open the verification for equation 2.
+- Compare the REF and RREF matrices. Choose Gauss–Jordan directly; switch notation and fraction/decimal display. Try first, previous, next, last, restart, show/hide all, and copy.
+- Load the underdetermined example. Verify its base point and direction separately. Load the contradiction example and check its contradictory row; back substitution must not run.
+- Load the printing example and interpret the prices. Randomize, clear, enter a missing RHS or 1/0, resize, and try the two views on a narrow screen.
+
+**Limits / handoff:** fixed-point decimals, integer fractions, up to 132 characters per entry and 64 digits per reduced input numerator/denominator. Intermediate arithmetic, verification, and copying remain exact. Display can round to six decimal places. This is a coefficient-field editor, not a free-text equation parser. Drafts and solutions are not persistent history. Student approved Phase 6; AI assisted Phase 7 implementation, tests, browser checks, documentation and screenshot. No student implementation is claimed. After separate approval, Phase 8 can reuse forward-elimination row operations for determinants; it has not been started.
+
+### Five instructor defense questions
+
+1. **Why does Gaussian elimination need back substitution?** REF has zeros below each pivot, but not necessarily above it, and pivots can have any nonzero value. Later variables still appear in earlier equations. RREF instead has a lone 1 in each pivot column.
+2. **Why use k = −entry/pivot?** The target becomes entry + k × pivot = 0. Adding a multiple of another equation is reversible, so both methods preserve the solution set.
+3. **Do more equations than variables guarantee no solution?** No. Several equations may describe the same constraint. Compare the two ranks: only a larger augmented rank proves inconsistency.
+4. **Why verify direction vectors against zero rather than the RHS?** A direction is the difference between two solutions. Both map to b, so their difference maps to zero. The base point supplies b exactly once.
+5. **How can different-looking parameterizations be equivalent?** They must describe the same points. The code tests each base point against the other family's defining equations and each direction against their homogeneous versions, in both directions. Matching a single point or parameter name is insufficient.
+
+**Your implementation exercise:** add a focused test for x − y + z = 2. Predict a base point and two independent directions, then verify both methods and each homogeneous direction. Share your test for review.
+
+## Phase 6 — Automatic RREF Calculator
+
+Open the local [RREF Calculator](http://127.0.0.1:5173/rref). Load an example or enter a matrix, then choose **Calculate RREF**. A loaded example is an editable input, not a stored answer. [Screenshot: one replacement and its arithmetic](./docs/screenshots/rref-calculator.png).
+
+### Source walkthrough
+
+1. The new [calculator page](./src/pages/RrefCalculator.jsx) reads the existing matrix draft. Input, size and mode changes dismiss the old result. The [example data](./src/data/rrefExamples.js) contains only the eight starting matrices.
+2. In the new [RREF engine](./src/math/rref.js), `calculateRREF` validates the full rectangular array and copies the input. The outer loop moves through columns, including the RHS when present. The number of pivots already found determines the next eligible row. `findPivotRow` searches **only** from that row down. Prefer the first +1; otherwise the first −1; otherwise the first nonzero. A +1 saves scaling and a −1 only needs a sign change. If none exists, skip the column, not the row.
+3. Swap if necessary. `normalizePivot` scales a nonunit pivot by its reciprocal. `eliminatePivotColumn` visits targets from top to bottom and uses the existing multiplier **k = −entry / pivot**, so entry + k × pivot = 0. Finish the column before advancing. Skip zero targets. Each actual operation calls the [Phase 5 engine](./src/math/rowOperations.js), which records independent full matrices, affected rows, exact entry calculations, and both notations. The final matrix is checked with the existing [form detector](./src/math/matrixForms.js).
+4. Rank is the number of pivots, not the number of operations. For an augmented system, `classifyReducedSystem` excludes the RHS from the variables. A pivot in the RHS means coefficient rank < augmented rank: a row says **0 = 1**. Otherwise every pivot variable is determined by the RHS minus the contributions of the free variables. Full coefficient column rank gives one solution; a non-pivot variable can take arbitrary real values, giving infinitely many. The pure function and structured equations are reusable in Phase 7.
+5. The new [summary](./src/components/RrefSummary.jsx) renders bracket matrices, ranks and equations. The [walkthrough](./src/components/RrefSolution.jsx) uses a cursor into the recorded steps. Jumping, playing, switching notation or rounding the display never reruns elimination. At step 0 it shows the original matrix; **First step** selects the first operation; **Restart solution** returns to step 0.
+
+**Worked checks.** For Beginner, scale R1 by 1/2 to obtain [1, 3/2 | 2]. Clear the 3 in R2 with multiplier −3: the second coefficient becomes 2 − 3(3/2) = −5/2, and the RHS becomes 7 − 3(2) = 1. Scale R2 by −2/5 and clear above it: the final RHS is [13/5, −2/5]. For [1, 2 | 4] and [2, 4 | 8] the second row vanishes, so x₂ = t and x₁ = 4 − 2t. Changing only the 8 to 9 instead leaves [0, 0 | 1]; full reduction clears the entries above that RHS pivot but cannot eliminate the contradiction.
+
+**Other changed files.** The [router](./src/App.jsx) activates the existing route; [About](./src/pages/WorkspacePages.jsx) reflects its status. [MatrixDraft](./src/components/MatrixDraft.jsx) and its [input helpers](./src/utils/matrixInput.js) accept an optional pre-parsing length guard; other tools keep their prior behavior. [RowMatrix](./src/components/RowMatrix.jsx) labels the pivot and cleared entry in read-only snapshots. [MathLine](./src/components/MathLine.jsx) avoids re-typesetting unchanged notation on playback. [Shared colors](./src/styles/rowOperations.css) and [new RREF styling](./src/styles/rref.css) support both themes. New [RREF tests](./src/tests/rref.test.js); updated [README](./README.md) and this log. No new dependencies.
+
+**Verification.** Before implementation: 33 focused Phase 5 tests, then all 108 existing tests passed. After implementation: 44 focused RREF tests, all **152 tests** and the production build passed. No lint script configured. Tests verify all eight examples, exact substitution for every unique test system, column-complete order, replay, snapshot independence, RREF invariants and idempotence, malformed inputs, and matrices through 10 × 10 plus RHS. In the browser, all eight examples calculated; both 5 × 5 examples needed 25 and 22 elementary operations respectively. Checked every step-navigation control, playback speed and pause, copy, labels, per-entry computations, standard/elementary notation, fraction/decimal, clearing stale output after invalid edits, both themes and a 110-cell mobile grid. No console or runtime error during the final fresh-page walkthrough.
+
+**Manual review checklist**
+
+- Load Beginner and predict the second step. Compare both complete matrices and expand the computations. Switch to elementary notation: the operation should be E₂₁(−3).
+- Jump to a step, play/pause, restart, show/hide all, and copy. On mobile the grid and wide formulas should scroll inside their panels.
+- Load each 5 × 5 example. Try the dependent, inconsistent, rectangular and zero examples; the zero matrix should have rank 0 and no steps.
+- Edit a result-producing input to 1/0. The old answer must disappear; calculating must point to that cell. Change between light/dark and fraction/decimal without changing a solution.
+
+**Limits and next step.** Drafts and walkthroughs are local to this page; they are not persistent calculation history. Decimal matrices/equations round to six places when necessary; operation notation, derivations and clipboard values remain exact. Blank cells mean zero. To keep interactive reductions bounded, each RREF draft entry accepts up to 132 characters and each reduced input numerator or denominator up to 64 digits. Intermediates are not rounded or truncated. Gaussian elimination with back substitution and the separate Linear System Solver are still planned. Student approved Phase 5; AI assisted with Phase 6 code, checks, screenshot and documentation. No student implementation is claimed.
+
+### Five defense questions
+
+1. **How does REF differ from RREF?** Both have a staircase of leading entries with zero rows last. In RREF each leading entry must also be 1 and the only nonzero in its column. This makes that variable's coefficient explicit and removes it from the other equations.
+2. **Why are pivot choices and final answers different ideas?** Choosing a convenient +1 reduces arithmetic. Different valid sequences preserve the row space. In reduced form the pivot columns and the normalized basis rows are determined by that row space, so the RREF is unique even though the operation history is not.
+3. **Why eliminate above as well as below before advancing?** The column must become a unit vector. The new pivot row has zeros in all earlier pivot columns, so adding a multiple of it cannot undo those finished columns.
+4. **Does a missing pivot always mean infinitely many solutions?** No. First check consistency: a pivot in the RHS means no solution. Otherwise a non-pivot coefficient column represents a free variable. The number of free variables is the number of variables minus the coefficient rank.
+5. **How do you know the walkthrough matches the computation?** The same pure row function produces the new matrix and its step record. Tests replay each operation and compare every snapshot, check RREF conditions independently, and substitute unique answers into the original equations.
+
+**Student exercise:** add a regression case for [0, 1, 2 | 3] and [0, 2, 4 | 6]. Predict the pivot column, rank and two-parameter solution before running the focused tests. No student attempt has been recorded yet.
+
+## Phase 5 — Elementary Row Operations
+
+The new **Row Operations** route sits between Matrix Calculator and RREF Calculator. It supports manual operations on rectangular or square matrices (1–10 rows and 1–10 coefficient columns plus optional RHS). No automatic solver, persistent history, or determinant calculator was added.
+
+| Source changes | Purpose |
+| --- | --- |
+| New [rowOperations.js](./src/math/rowOperations.js) | Validate operands and zero-based row indices; swap, scale, or replace; derive the signed multiplier. Every result includes the operation, indices, scalar, independent before/after matrices, affected rows, both notations, computations, explanation, and determinant factor. |
+| New [matrixForms.js](./src/math/matrixForms.js), [rowSession.js](./src/utils/rowSession.js) | Classify without elimination; keep the original, optional cleared-history baseline, ordered steps, and applied-step count. |
+| New [RowOperations](./src/pages/RowOperations.jsx), [RowWorkbench](./src/components/RowWorkbench.jsx), [RowMatrix](./src/components/RowMatrix.jsx), [RowHistory](./src/components/RowHistory.jsx), [workspace CSS](./src/styles/rowOperations.css) | Dynamic matrix setup, direct selection, live preview and helper, accessible labels and outlines, form badges/text, and chronological expandable steps. |
+| Shared [MathLine](./src/components/MathLine.jsx) and [fractionTex](./src/utils/fractionTex.js); updated [MatrixSolution](./src/components/MatrixSolution.jsx) and [matrixOperations](./src/math/matrixOperations.js) | Reuse trusted KaTeX templates, exact fraction notation, and matrix validation without introducing a solver dependency. |
+| Updated [router](./src/App.jsx), [tool definitions](./src/data/workspace.js), [About](./src/pages/WorkspacePages.jsx), [README](./README.md), this log, and [screenshots](./docs/screenshots/) | Register the route, preserve the active solution across in-app navigation, update project status and presentation captures. |
+| New [rowOperations.test.js](./src/tests/rowOperations.test.js) | All five supplied examples plus signs, validation, history branching, matrix forms, augmented RHS handling, and snapshot independence. |
+
+**Walkthrough:** The shared input reader converts text into exact fractions before starting. The row engine validates *before* recording anything. Swap exchanges two copied rows. Scaling multiplies each cell by the same nonzero rational. Replacement reads the original source and target, then writes only the target cells in the new matrix. The last column of an augmented system is treated like every other column during arithmetic. For example, replacing R3 by R3 − (4/5)R2 in the supplied five-column case produces [0, 0, 31/5, 1/5, 11/5].
+
+**Why this preserves solutions:** swapping just reorders equations. Nonzero scaling can be reversed by dividing by the scalar. Adding a multiple of another equation can be reversed by subtracting the same multiple, since the source row stays unchanged. Zero scaling cannot be reversed: it erases an equation. These facts preserve the solution set even though the determinant of a square coefficient matrix may change.
+
+**Review checklist:**
+
+- Start the augmented matrix with rows [2, 3 | 4] and [3, 2 | 7]. Scale R1 by 1/2; add −3R1 to R2; scale R2 by −2/5; add −3/2 R2 to R1. Verify the coefficient block is identity and the RHS is [13/5, −2/5]. Expand the history to compare unchanged rows, individual computations, and determinant factors.
+- Try Find Multiplier with pivot −5 and target −4. Verify −4/5, switch notation, apply it, and check the zero. Try a zero pivot, a target already zero, and zero or missing scaling factors. Invalid operations must not create steps.
+- Undo and redo; undo then apply a different operation. Cancel a discard prompt. Clear history to retain the current matrix, reset to recover the original, or start a new input. Switch Fraction/Decimal and themes; inspect narrow-screen scrolling.
+
+**Verification:** 75 baseline tests passed before changes; real browser input 0.125 simplified and added as 1/8. All 33 focused cases and all 108 tests passed; production build passed. No lint script is configured. Browser checks covered all three operations, the four-step augmented example, manual and assisted multipliers, visual and elementary notation, history and discard confirmations, theme/format changes, in-app navigation, and mobile width. CLI and browser checks are not a substitute for the student's review.
+
+**Next phase, only after approval:** Phase 6 can select pivots left to right and call the same row engine for every individual change. Reuse the exact helper, complete step records, and RREF predicate; do not bypass snapshots or treat the predicate as a solver. Active solutions are kept in memory during in-app navigation, not saved across reload. The earlier KaTeX advisory remains separate. Student approved Phase 4; AI assisted with Phase 5 implementation, verification, and documentation. No student implementation is claimed.
+
+## Phase 4 — Basic Matrix Operations
+
+**Outcome:** all five operations in the Matrix Calculator use the approved exact fraction engine. The other four calculators remain input previews. No new runtime dependencies. Blank matrix entries retain Phase 3’s zero convention; a blank scalar is rejected, while an explicit scalar of zero is valid.
+
+| Phase 4 source changes | Purpose |
+| --- | --- |
+| New: [matrixOperations.js](./src/math/matrixOperations.js), [matrixDisplay.js](./src/utils/matrixDisplay.js) | Validate shapes, compute exact entries and product terms, snapshot operands, format decimals and exact clipboard/draft values. |
+| New: [MatrixCalculator.jsx](./src/pages/MatrixCalculator.jsx), [MatrixResult.jsx](./src/components/MatrixResult.jsx), [MatrixSolution.jsx](./src/components/MatrixSolution.jsx), [matrixCalculator.css](./src/styles/matrixCalculator.css) | Operation selector, input controls, interactive result cells, KaTeX explanations, and expandable rows. |
+| Updated: [App.jsx](./src/App.jsx), [CalculatorLayout.jsx](./src/components/CalculatorLayout.jsx), [MatrixDraft.jsx](./src/components/MatrixDraft.jsx), [WorkspacePages.jsx](./src/pages/WorkspacePages.jsx) | Route the working calculator separately, retain the other calculator layouts, and reuse Phase 3 input validation and keyboard behavior. |
+| New: [matrixOperations.test.js](./src/tests/matrixOperations.test.js). Updated: [README](./README.md), this log, [calculator screenshot](./docs/screenshots/matrix-calculator.png) | Property tests, examples, documentation and actual browser capture. |
+
+**Algorithm walkthrough:** In the math module, a matrix is an array of rows; each row is an array of exact numerator/denominator pairs. JavaScript indices start at 0, so `a[1][0]` is mathematical entry $A_{21}$. The dimension validator checks nonempty rectangular inputs with valid fractions, then checks matching shapes for addition/subtraction or matching inner dimensions for multiplication. Corresponding-entry operations reuse fraction addition/subtraction; scaling calls fraction multiplication for each entry. Transpose reads source position `[j][i]` for result position `[i][j]`. For matrix multiplication the outer loops choose result row and column; the inner loop multiplies and sums matching factors, keeping each product for inspection. For example, row [3,4] paired with column [5,7] yields 15 + 28 = 43.
+
+**React walkthrough:** Calculate parses the visible drafts and stores one solution object. Its exact result drives the buttons in MatrixResult. Selecting a button stores a row/column pair; the editor uses that pair to highlight A’s contributing row and B’s contributing column (or the single source entry for transpose). MatrixSolution reads the saved original operands and terms, not new values from the input fields. Edits, resizing, randomization, swaps, and reuse dismiss old results.
+
+**Review checklist:**
+
+- Reproduce the addition, subtraction, product, scaling, and rectangular transpose examples. Select an off-diagonal product or transpose entry and trace the highlighted source cells.
+- Expand the solution and a row, then hide it. Toggle decimal view for a repeating fraction, copy it, and reuse the result as A: the input must still be exact.
+- Try invalid text, a zero denominator, a missing scalar, and incompatible dimensions. Then clear, randomize, swap operands, and change operation or size. Old answers must not remain.
+- Try mobile and desktop, both themes, and a 10 × 10 product. Wide matrices and equations scroll inside their panels.
+
+**Checks completed:** all 37 Phase 3 baseline tests passed before edits; browser normalized 0.125 to 1/8. All 38 focused Phase 4 tests and all 75 tests passed. Production build passed; no lint script is configured. Browser checks exercised the controls above, including system-page isolation, 100 selectable output cells at 360px, and no page overflow or runtime errors in the final calculation flows.
+
+**Limitations and next step:** inputs and results are session drafts, not history. Decimal view is rounded to six places; steps/copy/reuse retain exact values. If clipboard access is denied, the exact TSV is available to select manually. The earlier KaTeX advisory remains a separate dependency task. User approved Phase 3; AI assisted Phase 4 implementation and verification. No student implementation is claimed. Once separately approved, Phase 5 will introduce row swaps, nonzero row scaling, and row replacement with independent before/after matrices; none is implemented here.
+
+## Phase 3 — Fraction arithmetic and dynamic matrix input
+
+- [Exact arithmetic](./src/math/fractions.js) parses integer, decimal, and fraction text without floating point. Euclid’s algorithm reduces the numerator and denominator; the denominator stays positive. All four arithmetic operations return new reduced values. Zero denominators and division by zero are rejected.
+- [Matrix input helpers](./src/utils/matrixInput.js) convert the visible grid to a matrix of exact fractions. Invalid input produces coordinate-specific errors, not a partially valid matrix. Blanks mean zero. The shared editor keeps text editable, normalizes valid values on blur, and supports arrow keys, Tab, Enter, and rectangular spreadsheet paste. System constants stay in their own column when dimensions change.
+- Verification: started with a clean local main tracking origin/main and rechecked Phase 2 randomize/clear in the browser. Focused Vitest run: 30 fraction cases passed. Full suite: 37 cases passed. Production build passed. Browser checks covered decimal reduction, zero denominator feedback, keyboard movement, successful and rejected paste, resizing an augmented matrix, clearing errors, scalar validation, and the still-disabled Calculate button.
+- Limitations: inputs are local drafts, not saved calculations. Decimal entry supports fixed-point notation, not scientific notation. Pasting will not silently grow or truncate the selected shape. The solution format switch remains reserved for future outputs.
+- Contribution record: AI-assisted implementation and verification; no student implementation is claimed. Student exercise: add a test for `-2/3 ÷ -4/9`, predict its canonical result, then run the focused suite. After review, wait for explicit approval before committing, pushing, or beginning Phase 4 (basic matrix operations).
 
 ## Run and check the preview
 
@@ -86,7 +317,7 @@ The final production build passed with separate app and dashboard bundles. The f
 
 **Contributions:** the student confirmed Phase 1 completion and later approved the Phase 2 UI. AI assistance: interface implementation, verification, public documentation, screenshots, and repository preparation. No additional group work is claimed.
 
-## Public repository handoff
+## Historical public repository handoff (Phase 2)
 
 - Published [Gensai88/MatrixMind](https://github.com/Gensai88/MatrixMind) on public `main`. The requested initialization commit is `be08e65`. Anonymous access, the rendered README, five screenshot URLs, and the 44-file tree were verified. A separate fresh public clone passed `npm ci` and `npm run build`. Git uses the Windows certificate store for this checkout; TLS verification remains enabled.
 - Dependency audit: one [low-severity KaTeX advisory](https://github.com/advisories/GHSA-238p-pmpm-9mq7), no moderate/high/critical findings at publication. The dashboard renders developer-defined formulas, not user-entered TeX. Review a patched KaTeX release (0.18.2 or later) and retest the formula cards in a separate dependency change; no package versions were changed for publication.

@@ -1,0 +1,21 @@
+.rref-input, .rref-solution, .rref-solution .panel { min-width: 0; }
+.rref-solution { display: grid; gap: 18px; margin-top: 18px; }
+.rref-fields, .rref-links { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.rref-fields { margin: 14px 0; }
+.rref-fields .field { margin: 0; }
+.rref-examples { margin-bottom: 0; padding-top: 14px; border-top: 1px solid var(--border); }
+.rref-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 12px; }
+.rref-stats div, .rref-system { padding: 12px; background: var(--subtle); border-radius: 8px; }
+.rref-stats dt, .rref-sequence small { color: var(--secondary); font-size: .8rem; }
+.rref-stats dd { margin: 4px 0 0; }
+.rref-step { padding: 16px 0; border-top: 1px solid var(--border); }
+.rref-step p, .rref-system p, .rref-sequence li { font-size: .88rem; line-height: 1.55; }
+.rref-step summary { cursor: pointer; color: var(--accent); }
+.rref-links { gap: 6px; margin: 6px 0; }
+.rref-links button { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; font: inherit; color: var(--text); background: var(--subtle); border: 1px solid var(--border); border-radius: 6px; max-width: 100%; }
+.rref-links button[aria-current], .rref-links button:hover { border-color: var(--accent); color: var(--accent); }
+.rref-sequence { padding-left: 20px; }
+.rref-sequence li { margin: 10px 0; }
+.rref-sequence small { display: block; }
+.rref-all > article { content-visibility: auto; contain-intrinsic-size: auto 360px; }
+.rref-solution textarea { width: 100%; font: inherit; }
