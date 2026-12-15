@@ -1,5 +1,5 @@
 import { describe,it,expect,vi,beforeEach,afterEach } from 'vitest';
-import { createPlayback,defaults,layouts,readPreferences,savePreferences,speeds,visibleFrames,watchPlayback } from '../utils/playback.js';
+import { createPlayback,defaults,layouts,readPreferences,savePreferences,speeds,visibleFrames,watchPlayback,watchPresentationKeys } from '../utils/playback.js';
 import { solutionFrames } from '../utils/solutionFrames.js';
 import { calculateMatrix } from '../math/matrixOperations.js';
 import { calculateRREF } from '../math/rref.js';
@@ -11,6 +11,23 @@ import { appendOperation,clearHistory,startSession,undo } from '../utils/rowSess
 
 const grid=rows=>rows.map(row=>row.map(v=>parseFraction(String(v))));
 describe('playback clock',()=>{
+  it('keeps presentation shortcuts at a frame boundary without taking over inputs or the page after exit',()=>{
+    const doc = new EventTarget(), clock = createPlayback(4), close = vi.fn();
+    const detach = watchPresentationKeys(doc,clock,3,close);
+    const press = key => doc.dispatchEvent(Object.assign(new Event('keydown',{cancelable:true}),{key}));
+    clock.seek(3);
+    press('ArrowLeft');
+    expect(clock.snapshot().cursor).toBe(2);
+    doc.closest = selector => selector.includes('input');
+    expect(press('Home')).toBe(true);
+    expect(clock.snapshot().cursor).toBe(2);
+    doc.closest = () => null;
+    expect(press('Escape')).toBe(false);
+    expect(close).toHaveBeenCalledOnce();
+    detach();
+    expect(press('Escape')).toBe(true);
+    expect(close).toHaveBeenCalledOnce();
+  });
   beforeEach(()=>vi.useFakeTimers());
   afterEach(()=>vi.useRealTimers());
   it('starts paused, then holds each frame for 2.5 seconds',()=>{

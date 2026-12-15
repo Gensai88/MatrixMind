@@ -9,7 +9,7 @@
 | 6–7 | Automatic RREF, rank classification, Gaussian elimination, back substitution, parametric solutions and verification | [RREF](#phase-6--automatic-rref-calculator), [systems](#phase-7--gaussian-elimination-and-linear-systems) |
 | 8–9 | Three determinant algorithms, two inverse algorithms, method comparison and exact identity-product verification | [Determinants](#phase-8--determinant-calculator), [inverses](#phase-9--matrix-inverse-calculator) |
 
-**Phases 10–11 release verification:** The 88 focused visualization and practice tests passed, followed by all 406 tests across 10 suites and the Vite production build. No lint command is configured. The phase sections below retain the historical implementation and local QA records.
+**Phases 10–11 release verification:** Testing the public RREF presentation exposed a keyboard issue: clicking the last step disabled the focused button, so Escape could miss the dialog. Presentation shortcuts now listen on the document only while the modal is open. With the regression test, 89 focused visualization and practice tests and all 407 tests across 10 suites passed; the Vite production build passed. No lint command is configured. The phase sections below retain the historical implementation and local QA records.
 
 **Remaining:** Phase 12 interactive applications, 13 persistent calculator history/PDF export, 14 testing and optimization, and 15 final documentation/presentation. See the [README](./README.md#known-limitations) for current limits.
 

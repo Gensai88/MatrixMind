@@ -247,6 +247,8 @@ No lint script is configured.
 
 ## Testing
 
+**Approved Phases 10–11 release:** 407 tests passed, 0 failed across 10 suites, including 89 focused visualization and practice tests. The production build passed. No lint command is configured. Coverage includes keyboard shortcuts after a focused playback button becomes disabled.
+
 **Phase 11 local verification:** 51 focused practice tests passed, including eight seeds for every mathematical topic/difficulty combination. **406 tests passed, 0 failed across 10 suites**; the production build passed. An isolated local production browser exercised all eleven topics, Mixed Practice, all game modes, answer review, exam resume and timed expiry. No browser runtime, console or HTTP errors were observed in that run.
 
 **Phase 10 local verification:** 37 focused visualization tests passed; **355 tests passed, 0 failed across 9 suites**. The production build passed. Local browser checks covered all six workspaces, playback, written and comparison layouts, keyboard presentation, theme and setting restoration, input invalidation and responsive sizing. No new runtime dependency or hosting change was needed.

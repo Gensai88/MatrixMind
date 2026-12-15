@@ -37,6 +37,34 @@ export function watchPlayback(clock,doc) {
   };
 }
 
+// A boundary button can lose focus when it becomes disabled. Listen on the
+// document only while presenting so shortcuts still work from the page body.
+export function watchPresentationKeys(doc, clock, last, close) {
+  function onKey(event) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+      return;
+    }
+    if (event.altKey || event.metaKey || event.ctrlKey ||
+        event.target.closest?.('input,textarea,select,[contenteditable=true]')) return;
+    if (event.key === ' ' && event.target.closest?.('button,summary')) return;
+
+    const cursor = clock.snapshot().cursor;
+    switch (event.key) {
+      case ' ': clock.toggle(); break;
+      case 'ArrowRight': clock.seek(cursor + 1); break;
+      case 'ArrowLeft': clock.seek(cursor - 1); break;
+      case 'Home': clock.seek(0); break;
+      case 'End': clock.seek(last); break;
+      default: return;
+    }
+    event.preventDefault();
+  }
+  doc.addEventListener('keydown', onKey);
+  return () => doc.removeEventListener('keydown', onKey);
+}
+
 // A single pending timeout advances exactly one frame. Manual seeks always pause.
 export function createPlayback(length,initialSpeed=1) {
   const last=Math.max(0,length-1), listeners=new Set();

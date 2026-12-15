@@ -3,7 +3,7 @@ import { Pause, Play, Presentation, RotateCcw, SkipBack, SkipForward, ChevronLef
 import Button from './Button.jsx';
 import VisualizationFrame from './VisualizationFrame.jsx';
 import { solutionFrames } from '../utils/solutionFrames.js';
-import { createPlayback, layouts, readPreferences, savePreferences, speeds, visibleFrames, watchPlayback } from '../utils/playback.js';
+import { createPlayback, layouts, readPreferences, savePreferences, speeds, visibleFrames, watchPlayback, watchPresentationKeys } from '../utils/playback.js';
 import '../styles/visualization.css';
 
 function PlaybackControls({clock,state,last,settings,update}) {
@@ -83,13 +83,9 @@ function Player({frames,allFrames,settings,update,filter}) {
       else {await document.documentElement.requestFullscreen();ownedFullscreen.current=true;}
     } catch {setScreenNotice('Browser fullscreen is unavailable here. Presentation mode still works.');}
   }
-  function keyDown(e) {
-    if (e.key==='Escape') {e.preventDefault();setPresent(false);return;}
-    if (e.altKey||e.metaKey||e.ctrlKey||e.target.closest('input,textarea,select,[contenteditable=true]')) return;
-    if (e.key===' ' && e.target.closest('button,summary')) return;
-    const actions={' ':clock.toggle,ArrowRight:()=>clock.seek(cursor+1),ArrowLeft:()=>clock.seek(cursor-1),Home:()=>clock.seek(0),End:()=>clock.seek(last)};
-    if (actions[e.key]) {e.preventDefault();actions[e.key]();}
-  }
+  useEffect(()=>{
+    if (present) return watchPresentationKeys(document,clock,last,()=>setPresent(false));
+  },[present,clock,last]);
   const frame=frames[cursor],written=settings.layout===layouts[2];
   // Limit expensive matrix/KaTeX rendering, but never omit a written step (including zero terms).
   const writtenIndex=written?allFrames.indexOf(frame):0, pageSize=5;
@@ -120,7 +116,7 @@ function Player({frames,allFrames,settings,update,filter}) {
     {present && <small>Space: play/pause · ← →: step · Home / End: first / last · Esc: exit</small>}
   </>;
   return <section className="panel viz-player" aria-label="Interactive solution player">
-    {present?<dialog ref={dialog} className="viz-player viz-presentation" aria-label="Classroom presentation" onKeyDown={keyDown} onCancel={()=>setPresent(false)}>{content}</dialog>:content}
+    {present?<dialog ref={dialog} className="viz-player viz-presentation" aria-label="Classroom presentation" onCancel={()=>setPresent(false)}>{content}</dialog>:content}
   </section>;
 }
 
