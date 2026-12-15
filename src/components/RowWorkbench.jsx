@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import SolutionPlayer from './SolutionPlayer.jsx';
 import Button from './Button.jsx';
 import MathLine from './MathLine.jsx';
 import RowMatrix from './RowMatrix.jsx';
@@ -18,7 +19,7 @@ function RowSelect({ label, count, value, change }) {
     {Array.from({length:count},(_,i) => <option key={i} value={i}>R{i+1}</option>)}</select></label>;
 }
 
-export default function RowWorkbench({ session, setSession }) {
+export default function RowWorkbench({ session, setSession, practiceMode }) {
   const matrix = currentMatrix(session);
   const count = matrix.length;
   const [type, setType] = useState(count === 1 ? 'scale' : 'swap');
@@ -82,7 +83,7 @@ export default function RowWorkbench({ session, setSession }) {
         <MathLine>{rowNotation(operation)[notation]}</MathLine>}</div>
       <div className="actions"><Button primary disabled={Boolean(invalid)} onClick={()=>apply(operation)}>Apply operation</Button>
         <Button onClick={()=>changeType('')}>Cancel</Button></div></>}
-      {type === 'replace' && <div className="multiplier-assist"><label><input type="checkbox" checked={assist}
+      {!practiceMode && type === 'replace' && <div className="multiplier-assist"><label><input type="checkbox" checked={assist}
         onChange={e=>setAssist(e.target.checked)} /> Find multiplier</label>
         {helper && <><label className="field">Elimination column<select value={column} onChange={e=>setColumn(Number(e.target.value))}>
           {matrix[0].map((_,c)=><option key={c} value={c}>{session.augmented && c===matrix[0].length-1 ? 'RHS' : c+1}</option>)}
@@ -104,19 +105,20 @@ export default function RowWorkbench({ session, setSession }) {
           <option value="target">Target row</option><option value="source">Source row</option></select></label>}</div>
       <RowMatrix key={session.cursor} matrix={matrix} augmented={session.augmented} decimal={decimal} label="Current matrix"
         affected={last?.affectedRows} target={type ? target : null} source={type && type!=='scale' ? source : null}
-        column={helper ? column : null} onPick={!type ? undefined : (r,c) => {
-          pick(type==='scale' ? 'target' : role,r); if (helper && c !== undefined) setColumn(c);
+        column={helper || practiceMode ? column : null} onPick={!type ? undefined : (r,c) => {
+          pick(type==='scale' ? 'target' : role,r); if ((helper || practiceMode) && c !== undefined) setColumn(c);
         }} />
       <div className="row-legend" aria-label="Highlight legend">{['Source','Target','Pivot','Eliminate'].map(name=><span key={name} data-kind={name}>{name}</span>)}</div>
-      <div className="form-status"><p><strong>{session.augmented ? 'Full augmented matrix' : 'Matrix form'}:</strong> {formLabels(forms.full)}</p>
-        {forms.coefficients && <p><strong>Coefficients only:</strong> {formLabels(forms.coefficients)}</p>}</div>
+      {practiceMode!=='Exam' && <div className="form-status"><p><strong>{session.augmented ? 'Full augmented matrix' : 'Matrix form'}:</strong> {formLabels(forms.full)}</p>
+        {forms.coefficients && <p><strong>Coefficients only:</strong> {formLabels(forms.coefficients)}</p>}</div>}
       <div className="actions"><Button disabled={!session.cursor} onClick={()=>setSession(undo(session))}>Undo</Button>
         <Button disabled={session.cursor===session.steps.length} onClick={()=>setSession(redo(session))}>Redo</Button></div>
     </section></div>
+    {!practiceMode && <SolutionPlayer kind="rows" solution={session}/>}
     <RowHistory session={session} decimal={decimal} notation={notation} />
     <div className="actions session-actions"><Button disabled={!session.steps.length && !session.baseline}
       onClick={()=>discard('Restore the original matrix and discard all steps?',resetSession(session))}>Reset to original</Button>
-      <Button disabled={!session.steps.length} onClick={()=>discard('Clear undo, redo, and history? The current matrix will be kept.',clearHistory(session))}>Clear solution history</Button>
-      <Button onClick={()=>discard('Discard the active solution and start a new matrix?',null)}>Start new matrix</Button></div>
+      {!practiceMode && <><Button disabled={!session.steps.length} onClick={()=>discard('Clear undo, redo, and history? The current matrix will be kept.',clearHistory(session))}>Clear solution history</Button>
+      <Button onClick={()=>discard('Discard the active solution and start a new matrix?',null)}>Start new matrix</Button></>}</div>
   </>;
 }

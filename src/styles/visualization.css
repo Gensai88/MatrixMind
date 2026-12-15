@@ -1,0 +1,61 @@
+.viz-player { min-width:0; color:var(--text); background:var(--surface); }
+.viz-player > * + * { margin-top:1rem }
+.viz-player .section-head,.viz-options,.viz-buttons,.viz-scrub,.viz-boards { display:flex; flex-wrap:wrap; align-items:center; gap:.55rem }
+.viz-player .section-head { justify-content:space-between }
+.viz-player select { border:1px solid var(--border); background:var(--surface); border-radius:.4rem; padding:.35rem; max-width:100% }
+.viz-options { justify-content:space-between; color:var(--secondary) }
+.viz-options summary,.viz-frame summary,.viz-timeline summary { cursor:pointer; font-weight:650 }
+.viz-settings { display:grid; gap:.35rem; padding:.65rem; color:var(--text) }
+.viz-controls { background:var(--subtle); border-radius:.7rem; padding:.75rem; border:1px solid var(--border) }
+.viz-scrub { margin-top:.6rem; gap:1rem }
+.viz-scrub label:first-child { display:grid; flex:1; min-width:7rem; font-size:.85rem }
+.viz-scrub input { width:100%; accent-color:var(--purple) }
+.viz-workspace,.viz-stage,.viz-frame,.viz-comparison > *,.viz-boards > * { min-width:0 }
+.viz-player { container-type:inline-size }
+.viz-frame { display:grid; gap:.65rem; padding:.8rem 0 }
+.viz-frame h3 { color:var(--accent); font-size:1.15em }
+.viz-stage [aria-current=step] { border-inline-start:3px solid var(--accent); padding-inline-start:.5rem }
+.viz-boards { position:relative; align-items:flex-start }
+.viz-transfer { position:absolute; pointer-events:none; z-index:2; opacity:0; background:var(--active-bg); color:var(--accent); text-align:center; font-weight:700; border-radius:.3rem }
+.viz-board { margin:0; max-width:100%; padding:.3rem }
+.viz-board figcaption { font-size:.84em; color:var(--secondary); font-weight:650; margin-bottom:.3rem }
+.viz-scroll { overflow:auto; max-width:100%; padding:.2rem }
+.viz-board table { border-collapse:separate; border-spacing:2px; border-inline:2px solid var(--text); border-radius:4px }
+.viz-board td { position:relative; min-width:2.35em; padding:.28em; text-align:center; font-variant-numeric:tabular-nums; background:var(--subtle); border:1px solid transparent; border-radius:.25em }
+.viz-board td span,.viz-board td small { display:block }
+.viz-board th { font-size:.68em; padding:.2em .4em; color:var(--secondary); font-weight:600 }
+.viz-board thead td { min-width:0; background:none }
+.viz-board td small { font-size:.62em }
+.viz-prior,.viz-contribution { pointer-events:none; position:absolute; inset:0; display:grid; place-content:center; font:inherit; opacity:0 }
+.viz-frame[data-motion=true] .viz-prior { animation:viz-prior .45s ease-out }
+.viz-contribution { z-index:2; color:var(--accent); font-weight:700 }
+@keyframes viz-prior { 0%,30% { opacity:1; background:var(--surface) } 100% { opacity:0 } }
+.viz-board td button { background:none; color:inherit; width:100% }
+.viz-board td[data-divider=true] { border-inline-start:3px double var(--secondary) }
+.viz-board [data-mark=Source] { background:#dbeafe; color:#173b67 }
+.viz-board [data-mark=Target] { background:#ffedd5; color:#7c370d }
+.viz-board [data-mark=Pivot],.viz-board [data-mark=Diagonal] { background:#d1fae5; color:#065f46 }
+.viz-board [data-mark=Eliminate],.viz-board [data-mark=Cleared] { background:#fee2e2; color:#842222 }
+.viz-board [data-mark=Selected],.viz-board [data-mark=Complete],.viz-board [data-mark=Nonpivot] { background:var(--active-bg); color:var(--accent) }
+.viz-board [data-mark=Deleted] { opacity:.58; text-decoration:line-through }
+.viz-board [data-changed=true] { border:1px dashed currentColor }
+.viz-frame[data-motion=true] td:is([data-changed=true],[data-mark=Selected],[data-mark=Pivot]) span { animation:viz-reveal .38s ease-out }
+@keyframes viz-reveal { from { opacity:.4; transform:translateY(.2em) } to { opacity:1; transform:none } }
+.viz-comparison { display:grid; gap:.35rem; grid-template-columns:minmax(0,1fr) minmax(0,.65fr) minmax(0,1fr); align-items:center }
+.viz-arrow { color:var(--accent); text-align:center; overflow:auto }
+.viz-arrow > span { font-size:1.45em }
+.viz-timeline { max-height:15rem; overflow:auto; border:1px solid var(--border); border-radius:.6rem; background:var(--subtle); padding:.45rem .65rem; overscroll-behavior:contain }
+.viz-timeline summary { padding:.35rem 0 }
+.viz-timeline small { color:var(--secondary) }
+.viz-timeline button { display:block; text-align:start; width:100%; padding:.35rem .55rem; border-radius:.35rem; background:transparent; color:var(--text) }
+.viz-timeline button[aria-current=step] { background:var(--active-bg); color:var(--accent); font-weight:700; border-inline-start:3px solid }
+.viz-frame .math-line { overflow-x:auto; max-width:100% }
+.viz-presentation { inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:clamp(.8rem,3vw,3rem); border:0; overflow:auto; font-size:clamp(1rem,1.5vw,1.45rem) }
+.viz-presentation::backdrop { background:var(--surface) }
+html:has(.viz-presentation[open]) { overflow:hidden }
+.viz-presentation .viz-buttons .button { font-size:.88em }
+.viz-presentation .viz-frame h3 { font-size:1.55em }
+.viz-presentation .viz-board td { font-size:1.14em }
+@container (min-width:800px) { .viz-workspace { display:grid; gap:1.2rem; grid-template-columns:minmax(0,1fr) minmax(11rem,23%) } .viz-timeline { max-height:23rem } }
+@container (max-width:640px) { .viz-comparison { grid-template-columns:1fr } .viz-arrow > span { display:inline-block; transform:rotate(90deg) } }
+@media (prefers-reduced-motion:reduce) { .viz-frame * { animation:none!important } }

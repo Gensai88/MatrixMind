@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import SolutionPlayer from './SolutionPlayer.jsx';
 import Button from './Button.jsx';
 import MathLine from './MathLine.jsx';
 import { BracketMatrix, SystemResult } from './RrefSummary.jsx';
@@ -63,6 +64,7 @@ export default function SystemSolution({ solution: s }) {
     {copy && <p role="status">{copy}</p>}{copy.startsWith('Select') && <textarea aria-label="Exact answer" readOnly value={answerText(s)} />}
     {report && <Verification solution={s} report={report} />}</section>
     {comparison && <Comparison comparison={comparison} decimal={decimal} />}
+    <SolutionPlayer kind="reduction" solution={s}/>
     <SystemWalkthrough solution={s} decimal={decimal} notation={notation} />
   </div>;
 }

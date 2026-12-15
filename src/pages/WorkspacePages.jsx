@@ -1,14 +1,10 @@
 import { Link, useParams } from 'react-router-dom';
-import { Clock3, PencilRuler, ArrowLeft } from 'lucide-react';
+import { Clock3, ArrowLeft } from 'lucide-react';
 import EmptyState from '../components/EmptyState.jsx';
-import { scenarios, practice, applications, historyPage } from '../data/workspace.js';
+import { scenarios, applications, historyPage } from '../data/workspace.js';
 import ScenarioCards from '../components/ScenarioCards.jsx';
 import PageIntro from '../components/PageIntro.jsx';
 
-export function Practice() {
-  return <><PageIntro page={practice} description="Choose a pivot and reduce a matrix one row operation at a time." />
-    <EmptyState icon={PencilRuler} title="Practice problems arrive in Phase 11">You’ll be able to swap rows, scale a row, or add a multiple of another row.</EmptyState></>;
-}
 export function History() {
   return <><PageIntro page={historyPage} description="Return to previously saved problems and solutions." />
     <EmptyState icon={Clock3} title="No saved calculations">Saving, restoring, and deleting calculations will be available in Phase 13.</EmptyState></>;

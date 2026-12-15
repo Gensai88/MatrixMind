@@ -1,6 +1,6 @@
 # MatrixMind — project progress
 
-**Release status: Phases 0–9 complete and verified. Phase 10 is next and pending approval.** The student authorized publishing the core calculators through Phase 9; this does not authorize Phase 10 development.
+**Release status:** Phases 0–11 are complete and approved. The student tested Phases 10 and 11 and authorized their release together on [MatrixMind](https://matrix-mind-two.vercel.app/). Phase 12 has not started.
 
 | Completed phases | Delivered | Source and file inventories |
 | --- | --- | --- |
@@ -9,9 +9,90 @@
 | 6–7 | Automatic RREF, rank classification, Gaussian elimination, back substitution, parametric solutions and verification | [RREF](#phase-6--automatic-rref-calculator), [systems](#phase-7--gaussian-elimination-and-linear-systems) |
 | 8–9 | Three determinant algorithms, two inverse algorithms, method comparison and exact identity-product verification | [Determinants](#phase-8--determinant-calculator), [inverses](#phase-9--matrix-inverse-calculator) |
 
-**Release verification:** reran the 50 inverse tests, then all 318 tests (8 suites, 0 failures) and the production build. No lint script is configured. Browser checks covered navigation, theme persistence, decimal-to-fraction input, a manual row scaling, RREF, system verification, determinant comparison and inverse verification, without observed console errors. The release includes the Phase 3–9 source, Vitest suites and locked dependencies, and the actual calculator screenshots. The sections below retain the historical records for individual phases; their former approval gates are not the current release status.
+**Phases 10–11 release verification:** The 88 focused visualization and practice tests passed, followed by all 406 tests across 10 suites and the Vite production build. No lint command is configured. The phase sections below retain the historical implementation and local QA records.
 
-**Remaining:** Phase 10 shared visualization improvements, 11 practice mode, 12 interactive applications, 13 persistent history/PDF export, 14 testing and optimization, and 15 final documentation/presentation. Current size limits, decimal display behavior, session-only calculations and the previously noted dependency advisory are listed in the [README](./README.md#known-limitations). No later-phase work is included.
+**Remaining:** Phase 12 interactive applications, 13 persistent calculator history/PDF export, 14 testing and optimization, and 15 final documentation/presentation. See the [README](./README.md#known-limitations) for current limits.
+
+## Phase 11 — Interactive practice mode
+
+[Local practice preview](http://127.0.0.1:5173/practice) · [Dashboard](./docs/screenshots/practice-mode.png) · [Guided RREF practice](./docs/screenshots/practice-session.png) · [Play and scoring guide](./README.md#interactive-practice-mode-phase-11)
+
+### Source walkthrough and file inventory
+
+| New files | What to follow |
+| --- | --- |
+| [Problem generator](./src/practice/problemGenerator.js) | A seeded pseudorandom sequence picks sizes and values. Multiplication shares the inner dimension. For systems, start with a nonzero triangular diagonal, mix rows reversibly, choose x, and form b = Ax. For a dependent system copy a multiple of a coefficient row; leave its RHS compatible for free variables or perturb it for a contradiction. The corresponding Phase 4–9 engine solves each generated problem before use. A bounded retry compares actual inputs, not just seeds, to reduce repetition. |
+| [Answer validator and scoring](./src/practice/answerValidator.js) | Normalize each entry to an exact fraction. Compare matrices entrywise; never compare answer strings. Verify unique solutions in the original equations. For a parametric family check Ap = b, Av = 0 for every direction, and enough independent directions to span the nullspace. Scoring is derived from the question record, not a counter incremented on every render. |
+| [Hint engine](./src/practice/hintEngine.js) | Move from concept to location to substituted expression. In manual work, reduce the student's **current** matrix to suggest a next move. The suggested route is not the grading rubric: any legal path to the exact RREF or a valid REF is accepted. |
+| [Session state](./src/practice/session.js) and [storage](./src/practice/practiceStorage.js) | Each action updates one question. Non-exam feedback is immediate; exam marking waits for final submission. Every action checks the absolute deadline before applying edits. Versioned LocalStorage records contain seeds, text drafts, compact operation lists, flags, hints, timings and outcomes. Restoring replays the saved operations with the same engine. Points, accuracy and streaks are derived from those records. |
+| [Practice page](./src/pages/Practice.jsx), [dashboard](./src/components/PracticeDashboard.jsx), [session](./src/components/PracticeSession.jsx), [results and review](./src/components/PracticeReview.jsx) | The page owns persistence, countdown and resume. The dashboard configures topics, mode and difficulty; the session maps the problem to the existing grid or row workspace. Review shows the submitted answer, correct result and exact replay using the existing solution player. |
+| [Practice styles](./src/styles/practice.css), [practice tests](./src/tests/practice.test.js), [dashboard screenshot](./docs/screenshots/practice-mode.png), [session screenshot](./docs/screenshots/practice-session.png) | Responsive practice layout, accessibility labels and feedback, deterministic correctness checks and real browser captures. |
+
+**Modified:** [App routing](./src/App.jsx) now lazy-loads the practice route; [workspace pages](./src/pages/WorkspacePages.jsx) no longer export the placeholder. The [dashboard tool description](./src/data/workspace.js) now describes practice beyond pivots. The [row workbench](./src/components/RowWorkbench.jsx) accepts a practice context: retain manual operation preview, history and undo/redo, but keep assistance under the practice mode’s rules and prevent replacing the assigned matrix. Updated this log and the [README](./README.md). The solver implementations, dependency lock and Vercel configuration were not changed.
+
+### Verification and limitations
+
+- **51 focused practice tests passed**. Eight seeds × eleven topics × three difficulties exercised **264 generated cases**. Additional tests covered equivalent decimals/fractions, alternate RREF paths, independent parametric directions, singular/inconsistent cases, state-sensitive hints, exam restrictions, scoring, skipped questions, deadline expiry using fake time, and storage restoration/reset.
+- **406 tests passed; 0 failed across 10 suites.** Local Vite production build passed. No lint script is configured.
+- A fresh isolated Edge profile exercised the actual production bundle at the practice route. It completed all eleven topics with engine-verified answers, including manual RREF and Gaussian elimination; checked invalid and incorrect answers, hints, reveals, review and replay; exhausted the Challenge hint allowance; flagged, saved and resumed an Exam after reload; and verified overdue Timed practice finished on restoration. The dashboard fit 390, 820 and 1440 px; a dark mobile session had no horizontal page overflow. No runtime, console or failed HTTP requests were observed in this check.
+- Records are browser- and origin-specific. The dev and production-preview ports have separate histories. Clearing site data removes them; blocked/full storage may prevent restoration. Use one tab per active session. Time is wall-clock time, including time away. Unanswered counts refer to questions actually issued; generated-on-demand modes do not invent a remaining question quota. Exam mode is for self-study, not secure proctoring.
+- Systems accept exact vectors and optional structured parametric families, not free-form symbolic input. Responsive sizes were simulated, not tested on physical devices. These QA results describe the pre-release build.
+
+### Manual review checklist
+
+1. Start Guided matrix multiplication. Leave one entry blank, try a wrong value, then correct it using an equivalent fraction. Check the highlighted positions, point breakdown and review player.
+2. Start manual RREF, take a different legal operation, request a hint, and use undo/redo. Check progress without a penalty. Reach the exact RREF, or try the separate direct-entry option.
+3. In Gaussian practice, reach REF and back-substitute. For a hard dependent system, distinguish an incompatible RHS from a free variable. Optionally enter a particular point and independent directions.
+4. In Challenge, use three hints across the session and check the fourth is unavailable. Reveal one question, finish, and retry the missed question from results.
+5. In Exam, flag a question, save an answer and refresh. Resume, navigate back, and submit. Confirm no hints or correctness were shown before submission. In Timed, refresh and confirm the time does not reset.
+6. Return to the dashboard and review topic accuracy, streaks, average time and previous sessions. Try the reset confirmation and cancel it before choosing whether to remove your practice data.
+
+### Five instructor defense questions
+
+1. **How do you know a generated unique system really has a solution?** Choose x first and calculate b = Ax. Construct A from an invertible triangular matrix using reversible row operations, so x exists and is unique.
+2. **How can two identical coefficient rows lead to two different classifications?** When their right-hand sides agree, one equation is redundant; a rank-deficient consistent square system has free variables. Different constants make the equations contradictory.
+3. **Why accept 0.5 for 2/4, or a different RREF path?** Both numbers normalize to the same numerator and denominator. Likewise, RREF is unique for a row-equivalence class; grade the final exact matrix, not the sequence of swaps or replacements.
+4. **Why isn’t one correct vector enough to verify an infinite answer family?** A point proves consistency, not completeness. Its directions must be in the nullspace, independent, and as numerous as the nullity.
+5. **Why doesn’t reopening the page restart a timer or award points again?** The saved deadline is a timestamp, not a decreasing counter. Finished questions cannot be graded again; reports derive their score from saved outcomes instead of incrementing it on display.
+
+**Student exercise:** In the practice tests, add an explicit case where the same dependent system has an incompatible RHS after changing just one constant. Predict the classification before running it and explain why no row-operation path could fix the contradiction. This is an invitation to contribute, not a claim of student implementation. The student approved Phase 10 and specified Phase 11; Codex implemented and verified this local revision. The student subsequently tested and approved both phases; Phase 12 requires separate approval.
+
+## Phase 10 — Interactive mathematical visualization
+
+[Local RREF workspace](http://127.0.0.1:5173/rref) · [Classroom screenshot](./docs/screenshots/solution-player.png) · [Playback guide](./README.md#using-the-solution-player-phase-10)
+
+### How the player works and what changed
+
+1. **Solve once, replay many times.** The new [frame adapters](./src/utils/solutionFrames.js) turn each calculator’s results into an ordered set of display frames. A row operation points directly to its independent before/after matrices. A pivot selection is a separate observation, not an extra mathematical operation. Dot-product and determinant running totals are assembled once with the existing exact fraction routines. Scrubbing does not call an elimination or inverse solver.
+2. **Move a cursor, not the matrix.** The new [playback clock and preferences](./src/utils/playback.js) store an integer frame index and a playing flag. One timeout is scheduled for 2500 ms divided by the speed. Seek, pause, replacement and cleanup cancel it. The React effect attaches visibility/input listeners for the current result and removes them on cleanup. Hidden tabs pause without restarting themselves. Validated LocalStorage preferences survive refresh; matrices and animation positions do not.
+3. **Draw the same frame everywhere.** The new [solution player](./src/components/SolutionPlayer.jsx) subscribes to that clock. It supplies the same frame to the progress bar, collapsible timeline, controls and display. A native modal dialog isolates the classroom view from the sidebar, manages modal keyboard focus and provides shortcuts without requiring the browser fullscreen API. The new [frame renderer](./src/components/VisualizationFrame.jsx) reads coordinate markers rather than changing entries. The [stylesheet](./src/styles/visualization.css) styles the roles, responsive panels and transitions; row swaps and transposes use the displayed elements’ positions to animate movement. System reduced motion suppresses both CSS and scripted motion.
+4. **Integration points (modified):** [matrix results](./src/components/MatrixResult.jsx), [manual workspace](./src/components/RowWorkbench.jsx), [RREF results](./src/components/RrefSolution.jsx), [system results](./src/components/SystemSolution.jsx), [determinant page](./src/pages/DeterminantCalculator.jsx), and [inverse results](./src/components/InverseResult.jsx). RREF now has one automatic timer instead of a second independent player. The inverse workspace computes the existing exact two-sided verification once per result, including a final verification frame for nonsingular matrices.
+5. **Verification and documentation:** new [visualization tests](./src/tests/visualization.test.js) and [actual screenshot](./docs/screenshots/solution-player.png); updated [README](./README.md) and this progress log. No calculator algorithm, package dependency or Vercel configuration changed.
+
+**Worked example.** After scaling the first row of [2, 3 | 4; 3, 2 | 7] by 1/2, it is [1, 3/2 | 2]. Replacing R2 by R2 − 3R1 gives [0, −5/2 | 1]: the highlighted pivot eliminates 3, while the same multiplier must also be applied to the second coefficient and the RHS. The comparison view uses the recorded matrices; jumping back shows the old row rather than attempting to undo the operation numerically.
+
+**Verification:** 37 focused tests, then all 355 tests passed (9 suites, 0 failures). The Vite production build passed. No lint script is configured. Local production-browser checks covered the five basic operations, manual swap, RREF, both system methods, all three determinant methods and both inverse methods. Tested presentation keyboard control, timing at 3×, persisted speed/layout, input invalidation, mathematical notation and page navigation. For the 5 × 5 permutation example, filtering reduced the timeline to three frames; the written solution restored all 122 frames (120 terms plus start/result). Inspected the actual classroom screenshot and verified no presentation horizontal overflow at 390, 820, and 1366 px; comparison stacked at 390 px. A headless browser checked reduced motion and reported no runtime/console or failed HTTP responses in the classroom smoke test.
+
+**Limits:** Written mode renders five frames per page to keep long histories usable; every frame is reachable. The timeline includes both operations and explanatory checkpoints, so its count is not the row-operation count. Decimal matrix entries are rounded for display while computations stay exact. Presentation fills the viewport by default; optional browser fullscreen depends on host permission. Physical projector and touchscreen hardware were not tested. The screenshot was captured from the local production build.
+
+### Student review checklist
+
+- Load the first RREF example. Play, pause, change speed, drag the progress slider and jump to another column. Check the worked row above in both notation styles.
+- Multiply two matrices; verify that a cell appears only after its final product. Try a rectangular transpose and trace an off-diagonal entry.
+- Run Gaussian elimination; follow the last equation upward. Compare a zero-column or identity example with one requiring a swap.
+- For determinants, inspect a nested minor and a permutation’s inversion pairs. Toggle the zero filter and confirm written mode still contains every term.
+- Inspect both inverse methods, including a singular input. For an invertible matrix, the final verification must show identity in both multiplication orders.
+- Enter classroom mode, use Space, arrows, Home, End and Escape. Try a narrow layout, dark mode and reduced motion. Refresh to check preferences; edit an input while playing and confirm the old answer stops.
+
+### Five instructor questions and suggested answers
+
+1. **Why doesn’t a jump from step 8 to step 2 introduce roundoff?** The player selects step 2’s saved exact fractions; it does not reverse six operations using decimals.
+2. **What prevents two timers from advancing the same solution?** Every playback update cancels its pending timeout before scheduling another. Cleanup also cancels the timeout when the computation is replaced or its component unmounts.
+3. **Why can a skipped column appear on the timeline without changing the matrix?** Looking for a pivot is an observation. If all eligible entries are zero, the algorithm advances without an elementary operation.
+4. **Why do the row colors, explanation and progress slider agree?** All three read the same frame selected by the same cursor. Colors supplement text labels; they do not encode matrix values.
+5. **What is saved when the browser refreshes?** Only validated display preferences such as layout and speed. Results, playback timers and mathematical histories belong to the current session.
+
+**Participation exercise:** In the playback tests, add a case that starts at 3×, pauses one millisecond before the next tick, and changes to 0.5× while paused. Predict the cursor after ten seconds, then run the test. This is a suggested student exercise, not a claimed contribution. The student approved Phase 9 and specified Phase 10; Codex implemented and checked this local revision. The student subsequently tested and approved Phase 10.
 
 ## Phase 9 — Matrix Inverse Calculator
 

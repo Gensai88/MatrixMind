@@ -19,7 +19,7 @@ export const calculators = [
     description: 'Find an inverse through row reduction.', formula: String.raw`[\,A\mid I\,]\longrightarrow[\,I\mid A^{-1}\,]` },
 ];
 export const practice = { title: 'Practice Mode', path: '/practice', icon: GraduationCap, tone: 'indigo',
-  description: 'Practice choosing pivots and making row operations.', formula: String.raw`R_2\leftarrow R_2-kR_1` };
+  description: 'Solve generated problems, get hints, and track your progress.', formula: String.raw`R_2\leftarrow R_2-kR_1` };
 export const applications = { title: 'Real-World Applications', path: '/applications', icon: Layers3 };
 export const historyPage = { title: 'Calculation History', path: '/history', icon: History };
 export const about = { title: 'About', path: '/about', icon: Info };

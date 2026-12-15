@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import SolutionPlayer from './SolutionPlayer.jsx';
 import Button from './Button.jsx';
 import MathLine from './MathLine.jsx';
 import { CellWork } from './MatrixSolution.jsx';
@@ -34,7 +35,8 @@ function Comparison({ comparison, decimal }) {
 }
 
 export default function InverseResult({ solution: s }) {
-  const [decimal,setDecimal] = useState(false), [report,setReport] = useState(null);
+  const [decimal,setDecimal] = useState(false), [showVerification,setShowVerification] = useState(false);
+  const report = useMemo(()=>s.inverse ? verifyInverse(s.original,s.inverse) : null,[s]);
   const [comparison,setComparison] = useState(null), [copy,setCopy] = useState('');
   const jordan = s.method === 'jordan';
   async function copyInverse() {
@@ -54,13 +56,14 @@ export default function InverseResult({ solution: s }) {
       <p>The rows and columns are linearly dependent: rank is less than {s.size}. The left block cannot reduce to identity, and dividing by the determinant would divide by zero.</p>}
     <div className="rref-fields"><label className="field">Display<select value={decimal?'decimal':'fraction'} onChange={e=>setDecimal(e.target.value==='decimal')}>
       <option value="fraction">Fraction</option><option value="decimal">Decimal</option></select></label>
-      {s.inverse && <><Button onClick={copyInverse}>Copy inverse</Button><Button onClick={()=>setReport(verifyInverse(s.original,s.inverse))}>Verify inverse</Button></>}
+      {s.inverse && <><Button onClick={copyInverse}>Copy inverse</Button><Button aria-expanded={showVerification} onClick={()=>setShowVerification(!showVerification)}>{showVerification?'Hide verification':'Verify inverse'}</Button></>}
       {s.size<=expansionLimit && <Button onClick={()=>setComparison(compareInverses(s))}>Compare methods</Button>}</div>
     {copy && <p role="status">{copy}</p>}{copy.startsWith('Select') && <textarea readOnly aria-label="Exact inverse to copy" value={matrixTSV(s.inverse)}/>}
     </section>
-    {report && <section className="panel"><h2>Inverse verification</h2><p role="status">{report.verified?'✓ Both products equal the identity matrix.':'The products do not both equal identity.'}</p>
+    {report && showVerification && <section className="panel"><h2>Inverse verification</h2><p role="status">{report.verified?'✓ Both products equal the identity matrix.':'The products do not both equal identity.'}</p>
       <p>Select an entry in either product to inspect its exact dot product.</p>
       <div className="step-matrices"><Product title="A × A⁻¹" solution={report.left} decimal={decimal}/><Product title="A⁻¹ × A" solution={report.right} decimal={decimal}/></div></section>}
+    <SolutionPlayer kind="inverse" solution={s} verification={report}/>
     {comparison && <Comparison comparison={comparison} decimal={decimal}/>}
     {jordan ? <JordanWalkthrough solution={s} decimal={decimal}/> : <AdjugateWalkthrough solution={s} decimal={decimal}/>}
   </div>;

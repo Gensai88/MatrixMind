@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import SolutionPlayer from './SolutionPlayer.jsx';
 import { Copy, CornerDownLeft } from 'lucide-react';
 import { formatFraction } from '../math/fractions.js';
 import { decimalText, matrixTSV } from '../utils/matrixDisplay.js';
@@ -37,5 +38,5 @@ export default function MatrixResult({ solution, selected, onSelect, onReuse, fo
       <Button icon={CornerDownLeft} onClick={onReuse}>Use result as Matrix A</Button></div>
     {copyStatus && <p role="status" className="matrix-hint">{copyStatus}</p>}
     {copyStatus.startsWith('Clipboard access') && <textarea readOnly aria-label="Exact result to copy" value={matrixTSV(solution.result)} />}
-  </section><MatrixSolution solution={solution} /></div>;
+  </section><SolutionPlayer kind="matrix" solution={solution}/><MatrixSolution solution={solution} /></div>;
 }

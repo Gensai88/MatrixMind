@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import SolutionPlayer from '../components/SolutionPlayer.jsx';
 import { Calculator, Shuffle, Eraser } from 'lucide-react';
 import Button from '../components/Button.jsx';
 import PageIntro from '../components/PageIntro.jsx';
@@ -50,6 +51,7 @@ function DeterminantResult({ solution: s }) {
         <dd><MathLine>{'\\det(A)='+tex(r.value)}</MathLine>{countWork(r)}</dd></div>)}</dl>
       <p>Elimination takes O(n³) arithmetic operations: each pivot updates a shrinking block. Cofactor expansion can skip zeros, but a dense matrix branches into factorially many minors in the worst case. Leibniz lists n! permutations even if most terms vanish; each term also needs products and sign checks.</p>
     </section>}
+    <SolutionPlayer kind="determinant" solution={s}/>
     {s.method==='elimination' && <DeterminantElimination solution={s} decimal={decimal}/>}
     {s.method==='cofactor' && <section className="panel"><h2>Cofactor expansion</h2>
       {s.line && <MathLine>{'\\det(A)=\\sum_' + (s.line.axis==='row' ? 'j' : 'i') + ' a_{ij}(-1)^{i+j}\\det(M_{ij})'}</MathLine>}

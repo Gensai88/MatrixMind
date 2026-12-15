@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import MainLayout from './components/MainLayout.jsx';
 import CalculatorLayout from './components/CalculatorLayout.jsx';
-import { About, Applications, History, NotFound, Practice } from './pages/WorkspacePages.jsx';
+import { About, Applications, History, NotFound } from './pages/WorkspacePages.jsx';
 import { calculators } from './data/workspace.js';
 import '@fontsource-variable/inter/wght.css';
 import './styles/theme.css';
@@ -10,6 +10,7 @@ import './styles/layout.css';
 import './styles/pages.css';
 
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const Practice = lazy(() => import('./pages/Practice.jsx'));
 const MatrixCalculator = lazy(() => import('./pages/MatrixCalculator.jsx'));
 const RowOperations = lazy(() => import('./pages/RowOperations.jsx'));
 const RrefCalculator = lazy(() => import('./pages/RrefCalculator.jsx'));
@@ -40,7 +41,7 @@ export default function App() {
     <Route index element={<Suspense fallback={<p role="status">Loading dashboard…</p>}><Dashboard /></Suspense>} />
     {calculators.map(tool => <Route key={tool.id} path={tool.path} element={
       <Suspense fallback={<p role="status">Loading calculator…</p>}>{calculatorPage(tool)}</Suspense>} />)}
-    <Route path="/practice" element={<Practice />} />
+    <Route path="/practice" element={<Suspense fallback={<p role="status">Loading practice…</p>}><Practice /></Suspense>} />
     <Route path="/applications/:id?" element={<Applications />} />
     <Route path="/history" element={<History />} />
     <Route path="/about" element={<About />} />
