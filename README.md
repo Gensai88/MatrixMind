@@ -358,7 +358,10 @@ Open a pull request on GitHub targeting **main**. Describe what changed, how it 
 | Role | Name |
 | --- | --- |
 | Developer | Michael Gensai R. Orbon |
-| Additional group members | _To be added when confirmed_ |
+| Additional group members | Karl Freidrich D. Aznar |
+| Additional group members | John Loisse Gabrielle N. Florendo |
+| Additional group members | Julian Eric B. Parco |
+| Additional group members |  Kurt Matthew G. Ludovico |
 
 **Course:** MATH 018 — Linear Algebra.
 
