@@ -1,16 +1,20 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import MainLayout from './components/MainLayout.jsx';
-import CalculatorLayout from './components/CalculatorLayout.jsx';
-import { About, Applications, History, NotFound } from './pages/WorkspacePages.jsx';
+
+import { About, NotFound } from './pages/WorkspacePages.jsx';
 import { calculators } from './data/workspace.js';
 import '@fontsource-variable/inter/wght.css';
 import './styles/theme.css';
 import './styles/layout.css';
 import './styles/pages.css';
 
+// The generic placeholder is not used by any current calculator.
+const CalculatorLayout = lazy(() => import('./components/CalculatorLayout.jsx'));
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const History = lazy(() => import('./pages/History.jsx'));
 const Practice = lazy(() => import('./pages/Practice.jsx'));
+const Applications = lazy(() => import('./pages/RealWorldApplications.jsx'));
 const MatrixCalculator = lazy(() => import('./pages/MatrixCalculator.jsx'));
 const RowOperations = lazy(() => import('./pages/RowOperations.jsx'));
 const RrefCalculator = lazy(() => import('./pages/RrefCalculator.jsx'));
@@ -42,8 +46,8 @@ export default function App() {
     {calculators.map(tool => <Route key={tool.id} path={tool.path} element={
       <Suspense fallback={<p role="status">Loading calculator…</p>}>{calculatorPage(tool)}</Suspense>} />)}
     <Route path="/practice" element={<Suspense fallback={<p role="status">Loading practice…</p>}><Practice /></Suspense>} />
-    <Route path="/applications/:id?" element={<Applications />} />
-    <Route path="/history" element={<History />} />
+    <Route path="/applications/:id?" element={<Suspense fallback={<p role="status">Loading applications…</p>}><Applications /></Suspense>} />
+    <Route path="/history/:id?" element={<Suspense fallback={<p role="status">Loading history…</p>}><History /></Suspense>} />
     <Route path="/about" element={<About />} />
     <Route path="*" element={<NotFound />} />
   </Route></Routes></BrowserRouter>;

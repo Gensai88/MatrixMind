@@ -1,23 +1,5 @@
-import { Link, useParams } from 'react-router-dom';
-import { Clock3, ArrowLeft } from 'lucide-react';
-import EmptyState from '../components/EmptyState.jsx';
-import { scenarios, applications, historyPage } from '../data/workspace.js';
-import ScenarioCards from '../components/ScenarioCards.jsx';
-import PageIntro from '../components/PageIntro.jsx';
-
-export function History() {
-  return <><PageIntro page={historyPage} description="Return to previously saved problems and solutions." />
-    <EmptyState icon={Clock3} title="No saved calculations">Saving, restoring, and deleting calculations will be available in Phase 13.</EmptyState></>;
-}
-export function Applications() {
-  const { id } = useParams();
-  if (!id) return <><PageIntro page={applications} description="Explore how matrices model costs, revenue, and changes in geometry." /><ScenarioCards /></>;
-  const scenario = scenarios.find(item => item.id === id);
-  if (!scenario) return <NotFound />;
-  return <><Link className="text-link" to="/applications"><ArrowLeft size={16} /> All applications</Link>
-    <PageIntro page={scenario} description={scenario.description} />
-    <EmptyState icon={scenario.icon} title={scenario.concept}>This interactive example is planned for Phase 12.</EmptyState></>;
-}
+import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
 export function About() {
   return <article className="prose-panel"><h1>About MatrixMind</h1>
     <p>MatrixMind is an interactive linear algebra learning and visualization project for MATH 018.</p>

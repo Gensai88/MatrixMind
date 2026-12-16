@@ -1,6 +1,6 @@
 import {
   LayoutDashboard, Grid2X2, Rows3, ListFilter, Waypoints, SquareFunction,
-  FlipHorizontal2, GraduationCap, Layers3, History, Info, Printer, Gamepad2, Axis3D,
+  FlipHorizontal2, GraduationCap, Layers3, History, Info, Printer, Gamepad2, Axis3D, Boxes,
 } from 'lucide-react';
 
 export const dashboard = { title: 'Dashboard', path: '/', icon: LayoutDashboard };
@@ -31,10 +31,12 @@ export const navGroups = [
 ];
 
 export const scenarios = [
-  { id: 'printing', title: 'Printing Business Cost Calculator', icon: Printer, tone: 'violet',
-    description: 'Use order totals to find the unit costs of notebook products.', concept: 'Systems of equations' },
-  { id: 'gaming', title: 'Gaming Hardware Sales Calculator', icon: Gamepad2, tone: 'blue',
-    description: 'Combine product quantities and prices to model sales revenue.', concept: 'Matrix multiplication' },
-  { id: 'geometry', title: 'Geometric Transformation Visualization', icon: Axis3D, tone: 'teal',
-    description: 'Map shape coordinates through rotation, reflection, and scaling.', concept: 'Linear transformations' },
+  { id: 'printing', title: 'Printing Business Price Calculator', icon: Printer, tone: 'violet',
+    description: 'Reconstruct the selling prices at fictional Tala Paper Studio from its customer receipts.', concept: 'Systems of equations' },
+  { id: 'gaming', title: 'Gaming Hardware Sales Analyzer', icon: Gamepad2, tone: 'blue',
+    description: 'Compare branch revenue and product sales at fictional Konsol Corner PH.', concept: 'Matrix multiplication' },
+  { id: 'geometry', title: 'Geometric Transformation Studio', icon: Axis3D, tone: 'teal',
+    description: 'Move a polygon as a graphics editor would, one transformation at a time.', concept: 'Affine transformations' },
+  { id: 'inventory', title: 'Inventory Management Simulator', icon: Boxes, tone: 'amber',
+    description: 'Reconcile stock, deliveries, and sales across branches of a fictional electronics retailer.', concept: 'Matrix addition and subtraction' },
 ];

@@ -1,3 +1,4 @@
+import { CaptureTools, useCapture, useRestored } from '../components/CalculationCapture.jsx';
 import { useState } from 'react';
 import { Calculator, Shuffle, Eraser } from 'lucide-react';
 import Button from '../components/Button.jsx';
@@ -14,13 +15,14 @@ import '../styles/rref.css';
 import '../styles/linearSystems.css';
 
 export default function LinearSystemSolver({ tool }) {
-  const [rows,setRows] = useState(2), [variables,setVariables] = useState(2);
-  const [mode,setMode] = useState('equations'), [method,setMethod] = useState('gaussian');
-  const [example,setExample] = useState(0), [context,setContext] = useState('');
+  const restored=useRestored('system'), history=useCapture('system');
+  const [rows,setRows] = useState(restored?.rows ?? 2), [variables,setVariables] = useState(restored?.variables ?? 2);
+  const [mode,setMode] = useState(restored?.mode ?? 'equations'), [method,setMethod] = useState(restored?.method ?? 'gaussian');
+  const [example,setExample] = useState(restored?.example ?? 0), [context,setContext] = useState(restored?.context ?? '');
   const [solution,setSolution] = useState(null), [error,setError] = useState('');
   function invalidate() { setSolution(null); setError(''); }
   function edit() { invalidate(); setContext(''); }
-  const draft = useDraft(edit);
+  const draft = useDraft(edit,restored?.cells);
   const width = variables+1;
   function loadExample() {
     const sample = systemExamples[example], matrix = sample.rows;
@@ -37,7 +39,7 @@ export default function LinearSystemSolver({ tool }) {
           throw new Error('Equation ' + (row+1) + ': enter a right-hand side (use 0 for a homogeneous equation).');
       }
       setError('');
-      setSolution(solveLinearSystem(parsed.matrix,method));
+      setSolution(history.capture(solveLinearSystem(parsed.matrix,method),{rows,variables,method,mode,context,example,cells:draft.cells}));
     } catch (err) { setSolution(null); setError(err.message); }
   }
   return <><PageIntro page={tool} description="Solve a system by forward elimination or Gauss–Jordan reduction, then verify it in the original equations." />
@@ -60,5 +62,6 @@ export default function LinearSystemSolver({ tool }) {
         <Button onClick={loadExample}>Load example</Button></div>
       {error && <p role="alert" className="input-error">{error}</p>}</section>
     {solution && <SystemSolution solution={solution} />}
+    {solution && <CaptureTools capture={history}/>}
   </>;
 }

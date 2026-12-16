@@ -1,3 +1,4 @@
+import ExportButton from './ExportButton.jsx';
 import { useState } from 'react';
 import Button from './Button.jsx';
 import MathLine from './MathLine.jsx';
@@ -50,7 +51,7 @@ export default function PracticeResults({session:s,again,retry,dashboard}) {
       <h3>Performance by topic</h3>{performance.map(([id,v])=><div className="practice-meter" key={id}><span>{topics[id][0]}</span>
         <progress aria-label={topics[id][0]+' accuracy'} max="100" value={v.accuracy??0}/><small>{v.correct} correct · {v.accuracy===null?'No submissions':v.accuracy+'% accuracy'}</small></div>)}
       <p>{weakest?'Next practice: '+topics[weakest[0]][0]+(weakest[1].accuracy===100?' at a higher difficulty if you feel ready.':' — revisit a worked example before retrying.'):'Try a guided problem to build a performance record.'}</p>
-      <div className="actions"><Button primary onClick={()=>setReview(!review)}>{review?'Hide answer review':'Review Answers'}</Button><Button onClick={again}>Practice Again</Button>
+      <div className="actions">{s.ended!=null&&<ExportButton record={{category:'practice',title:s.config.mode+' session',method:s.config.mode,created:s.ended,solution:s,notes:''}}/>}<Button primary onClick={()=>setReview(!review)}>{review?'Hide answer review':'Review Answers'}</Button><Button onClick={again}>Practice Again</Button>
         <Button disabled={!retryable.length} onClick={()=>retry(retryable.map(x=>x.spec))}>Retry Incorrect Questions</Button><Button onClick={()=>dashboard(true)}>Change Difficulty</Button><Button onClick={()=>dashboard(false)}>Return to Practice Dashboard</Button></div></section>
     {review&&<section className="panel"><label className="field">Review question<select value={index} onChange={e=>setIndex(Number(e.target.value))}>{s.questions.map((item,i)=><option key={i} value={i}>{i+1}. {topics[item.spec.topic][0]} · {item.status}</option>)}</select></label>
       <ProblemStatement p={p}/><h3>Your submitted answer</h3>{q.submitted?<StudentAnswer q={{...q,...q.submitted}} p={p}/>:<p>No answer was submitted.</p>}

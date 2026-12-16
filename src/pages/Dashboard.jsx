@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock3 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { calculators, practice, applications, historyPage } from '../data/workspace.js';
 import ScenarioCards from '../components/ScenarioCards.jsx';
 import CalculatorCard from '../components/CalculatorCard.jsx';
-import EmptyState from '../components/EmptyState.jsx';
+import RecentHistory from '../components/HistoryList.jsx';
 import BasisIllustration from '../components/BasisIllustration.jsx';
 
 export default function Dashboard() {
@@ -18,8 +18,8 @@ export default function Dashboard() {
     <section className="dash-section"><div className="section-head"><h2>Real-World Applications</h2>
       <Link className="text-link" to={applications.path}>View all <ArrowRight size={15} /></Link></div><ScenarioCards /></section>
     <section className="dash-section"><div className="section-head"><h2>Recent Calculations</h2>
-      <Link className="text-link" to={historyPage.path}>View history <ArrowRight size={15} /></Link></div>
-      <EmptyState icon={Clock3} title="No recent calculations">Saved calculations will appear here when history is available in Phase 13.</EmptyState>
+      <Link className="text-link" to={historyPage.path}>View All History <ArrowRight size={15} /></Link></div>
+      <RecentHistory/>
     </section>
   </>;
 }

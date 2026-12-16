@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { CaptureTools,useCapture,useRestored } from '../components/CalculationCapture.jsx';
+import { useEffect,useState } from 'react';
 import PageIntro from '../components/PageIntro.jsx';
 import MatrixDraft, { Dimension, useDraft } from '../components/MatrixDraft.jsx';
 import RowWorkbench from '../components/RowWorkbench.jsx';
@@ -8,6 +9,10 @@ import { startSession } from '../utils/rowSession.js';
 import '../styles/rowOperations.css';
 
 export default function RowOperations({ tool, session, setSession }) {
+  const restored=useRestored('rows'),history=useCapture('rows');
+  useEffect(()=>{
+    if(restored?.session)setSession(restored.session);
+  },[restored,setSession]);
   const [rows,setRows] = useState(3), [cols,setCols] = useState(3);
   const [augmented,setAugmented] = useState(false);
   const [error,setError] = useState('');
@@ -20,7 +25,9 @@ export default function RowOperations({ tool, session, setSession }) {
     draft.clear();
   }
   return <><PageIntro page={tool} description={tool.description} />
-    {session ? <RowWorkbench session={session} setSession={setSession} /> :
+    {session ? <><RowWorkbench session={session} setSession={setSession} />
+      <Button disabled={history.record?.solution===session && !history.notice.startsWith('History could') && !history.notice.includes('full')} onClick={()=>history.capture(session,{session})}>Save Session</Button>
+      {history.record?.solution===session&&<CaptureTools capture={history}/>}</> :
       <section className="panel row-setup"><h2>Starting matrix</h2>
         <div className="dimension-row"><Dimension label="Rows" value={rows} onChange={n=>{setRows(n);setError('');}} />
           <Dimension label="Coefficient columns" value={cols} onChange={n=>{setCols(n);setError('');}} /></div>

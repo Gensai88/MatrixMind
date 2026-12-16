@@ -1,6 +1,6 @@
 # MatrixMind — project progress
 
-**Release status:** Phases 0–11 are complete and approved. The student tested Phases 10 and 11 and authorized their release together on [MatrixMind](https://matrix-mind-two.vercel.app/). Phase 12 has not started.
+**Release status:** The student approved Phases 0–14 and authorized production publication to [MatrixMind](https://matrix-mind-two.vercel.app/). Codex prepared the release, refreshed dashboard captures and repeated the [release checks](docs/QA_REPORT.md#production-release-checks). Phase 15 remains separate and awaits approval. Earlier checkpoints below describe the state at the time of each audit.
 
 | Completed phases | Delivered | Source and file inventories |
 | --- | --- | --- |
@@ -11,7 +11,103 @@
 
 **Phases 10–11 release verification:** Testing the public RREF presentation exposed a keyboard issue: clicking the last step disabled the focused button, so Escape could miss the dialog. Presentation shortcuts now listen on the document only while the modal is open. With the regression test, 89 focused visualization and practice tests and all 407 tests across 10 suites passed; the Vite production build passed. No lint command is configured. The phase sections below retain the historical implementation and local QA records.
 
-**Remaining:** Phase 12 interactive applications, 13 persistent calculator history/PDF export, 14 testing and optimization, and 15 final documentation/presentation. See the [README](./README.md#known-limitations) for current limits.
+## Phase 14 — Comprehensive testing, debugging and optimization
+
+**Historical local audit, before release approval:**
+
+The [QA report](docs/QA_REPORT.md) records eight independent exam checks, seven end-to-end workflows, 224 viewport/theme checks and 15 rendered worksheets (74 pages). **479 tests passed, 0 failed; production build passed; no lint command configured.** A damaged saved calculation can now be rejected without changing the stored record. A dense permutation table no longer overlaps its footer. The dashboard loads 6,442 fewer bytes of decoded JavaScript.
+
+Phase 14 files: [router](src/App.jsx), [history validator](src/services/calculationHistory.js), [PDF sizing](src/services/pdfExport.js), [Geometry Studio import cleanup](src/pages/GeometryStudio.jsx), [history tests](src/tests/calculationHistory.test.js), [coordinate tests](src/tests/applications.test.js), [worksheet tests](src/tests/worksheet.test.js), [README](README.md), this log and the [QA report](docs/QA_REPORT.md). Previous phases’ uncommitted work is preserved.
+
+The student approved Phases 0–13. Codex performed this local QA; no student contribution to these fixes or official grade is assumed. Remaining: student review, optional second-browser/physical-print check, and approval before publication or Phase 15. No commit, push or deployment.
+
+**Final resume checkpoint (December 16):** No interrupted source edit remained. The full 479-test suite and production build passed again. The tested dashboard assets and PDF exporter build hash matched, and direct access to the rebuilt history route returned HTTP 200. Only the QA report and this checkpoint needed updating. **Next task: student review of Phase 14; wait for explicit approval.**
+
+## Phase 13 — Calculation history and PDF export
+
+**Recovery checkpoint:** Calculator capture, manual session saving, application snapshots, history management, restore, dashboard recents, practice isolation, export settings and structured worksheets are implemented. IndexedDB retains exact BigInts and writes summaries and full records together. The 26 focused tests passed before interruption. The first four PDFs were generated and inspected; their pagination was then improved to group operation headings with matrices. Browser QA then verified persistence through reload, all 10 workspace restores, duplicate prevention, the dashboard's five recent records, favorite/rename/delete, phone layout, and exports for each business and geometry workspace. The full suite passed (471 tests) and the production build passed. Four downloaded PDFs matched their previews byte-for-byte. Inspection identified a tall-bracket rendering issue; the worksheet renderer now uses full-height table borders around individually typeset matrix cells. No work is staged.
+
+### Phase 13 verification and review
+
+[Open local history](http://127.0.0.1:4183/history) · [Dashboard](http://127.0.0.1:4183/) · [Actual worksheet screenshot](docs/screenshots/solution-worksheet.png). To reproduce the preview: `npm run build`, then `npm run preview -- --host 127.0.0.1 --port 4183`. Return to the same origin and browser to see your history.
+
+| What was checked | Result |
+| --- | --- |
+| Automated regression | 26 focused history/worksheet tests passed first; all 471 tests passed, 0 failed, across 13 suites, including earlier exact-math and application tests. |
+| Production | Vite build passed. Export code loads on demand; its approximately 620 kB uncompressed chunk triggers a size warning, not a build failure. No lint script is configured. |
+| History in the browser | Saved 14 records: five basic matrix operations, manual rows, RREF, systems, determinant, inverse and four application types. Reload preserved them. Restoring across all ten workspaces did not append duplicates; an explicit recalculation did. Checked five dashboard recents, favorite, rename, list/grid, cancellation, bulk deletion and clearing. Dark mode and a 375 px layout were exercised without page overflow. No runtime or console errors were observed in these checks. |
+| Export in the browser | Opened worksheets for basic and manual calculations and all four applications. A completed exam exported independently of general history; an active exam did not offer the export. Tested alternative detail, notation, number display and orientation. The Print action invoked the preview window’s print function; no physical print was verified. |
+| Download and layout | Four downloads from the export dialog were byte-identical to their previews and reopened with a separate native PDF renderer. Visually inspected all 33 pages, including pagination, augmented dividers, tall brackets and fractions. |
+
+**Local sample files** (in `output/pdf/`, intentionally ignored by Git):
+
+| File | Pages | Independent mathematical check |
+| --- | ---: | --- |
+| `rref.pdf` | 3 | Substituting $(13/5,-2/5)$ gives the original right-hand sides 4 and 7. |
+| `rref-advanced.pdf` | 17 | The 5-variable example records 25 row operations, with solution $(40,-29/3,-58/3,76/3,-74/3)$. |
+| `determinant.pdf` | 9 | The worked determinant is 256. |
+| `inverse.pdf` | 4 | The inverse rows are (3/5, −7/10) and (−1/5, 2/5); both product orders give identity. |
+
+**Changed files, by responsibility:**
+
+- **Capture and restore:** [storage service](src/services/calculationHistory.js), [capture component](src/components/CalculationCapture.jsx), [restore gate](src/components/RestoreGate.jsx), [router](src/App.jsx), [layout](src/components/MainLayout.jsx) and [draft input](src/components/MatrixDraft.jsx). IndexedDB commits the small list entry and full exact snapshot in one transaction; the list need not load every worked solution.
+- **Manage and revisit:** [history page](src/pages/History.jsx), [shared record list](src/components/HistoryList.jsx), [dashboard](src/pages/Dashboard.jsx), [workspace pages](src/pages/WorkspacePages.jsx) and [styles](src/styles/history.css). Practice remains separate.
+- **Capture at the tool:** [basic operations](src/pages/MatrixCalculator.jsx), [manual rows](src/pages/RowOperations.jsx), [RREF](src/pages/RrefCalculator.jsx), [systems](src/pages/LinearSystemSolver.jsx), [determinants](src/pages/DeterminantCalculator.jsx), [inverses](src/pages/InverseCalculator.jsx), [business applications](src/pages/BusinessApplication.jsx), [geometry](src/pages/GeometryStudio.jsx) and [practice review](src/components/PracticeReview.jsx).
+- **Export:** [export button](src/components/ExportButton.jsx), [settings and preview](src/components/ExportModal.jsx), [worksheet content](src/services/worksheet.js), [mathematical layout](src/services/worksheetDom.js) and [PDF pagination and rendering](src/services/pdfExport.js). The worksheet reads snapshots from the calculation, rather than running a second solver. Each row operation can therefore show the matrix that actually resulted from it.
+- **Verification and handoff:** [storage tests](src/tests/calculationHistory.test.js), [worksheet tests](src/tests/worksheet.test.js), [dependencies](package.json), [lockfile](package-lock.json), [README](README.md), this log and the worksheet screenshot above. Earlier Phase 12 changes remain in the working tree.
+
+**Student exercise / manual checklist:** Solve the two-equation example from the README, favorite it, give it a note and reload. Find it using a filter, restore it and check the original RHS. Export a detailed fraction worksheet; work out the second row immediately after subtracting three times the normalized first row. You should get $(0,-5/2\mid1)$. Compare it with the PDF, then try decimal display: the underlying answer must not change. Cancel a deletion before testing confirmed deletion on a disposable record.
+
+**Five review questions:**
+
+1. Why use IndexedDB instead of a JSON preference string for a worked solution? IndexedDB can store nested arrays and exact BigInt values directly, without rounding or custom JSON conversion.
+2. Why save a summary and a full snapshot in one transaction? A failed write must not leave a clickable history entry without its solution.
+3. Why does restoring a calculation not count as a new calculation? It reopens a saved result; only a new calculation or save should change the record list.
+4. Why keep a matrix after each elementary operation? The final RREF cannot tell you which valid intermediate operations were actually used.
+5. Does exporting a decimal worksheet change the fraction? No. The number-format choice affects the representation, not the saved rational or the solver.
+
+**Limitations and next step:** Records belong to this browser and origin. Storage limits and deletion of site data can prevent recovery; PDFs are not history backups. The worksheet body is rasterized, not a tagged or reliably searchable PDF. Large problems can produce long worksheets. Student approved Phases 0–12; Codex recovered, corrected, tested and documented the Phase 13 implementation. No student implementation or Phase 13 approval is assumed. Next: student review only; do not commit, push, deploy or start Phase 14 without approval. Suggested future commit: `feat: add local calculation history and A4 solution exports`.
+
+## Phase 12 — Real-world applications
+
+**Local review:** [Applications dashboard](http://127.0.0.1:4182/applications). To reproduce, run `npm run build` and `npm run preview -- --host 127.0.0.1 --port 4182`. The production site above still serves the approved Phase 11 release.
+
+### Code walkthrough and file inventory
+
+1. **Choose a scenario.** The existing [router](src/App.jsx) lazy-loads the new [applications dashboard](src/pages/RealWorldApplications.jsx). Each of its four cards has a slider and a live formula. The updated [workspace registry](src/data/workspace.js) supplies the same names, routes and icons to the home dashboard, navigation and page titles. The old placeholder was removed from [WorkspacePages](src/pages/WorkspacePages.jsx).
+2. **Edit a business problem.** [Editable examples](src/data/applicationExamples.js) supply two fictional datasets per business and preserve overlapping entries on resize. [BusinessApplication](src/pages/BusinessApplication.jsx) holds drafts and selection; edits derive a new result or a validation error instead of leaving an old answer on screen. The new [business models](src/applications/business.js) call the existing exact solver, verification and matrix operations. The UI reads the returned steps directly into the Phase 10 solution player. PHP rounding happens only at display time.
+3. **Compose a drawing.** [GeometryStudio](src/pages/GeometryStudio.jsx) holds editable vertices, a transformation list and an undo/redo cursor. [Geometry math](src/applications/geometry.js) builds homogeneous matrices, multiplies each new operation on the left, and returns original, intermediate and final coordinates. The rotation animation varies the angle, not the straight-line distance between endpoints.
+4. **Render the result.** The [coordinate plane](src/components/CoordinatePlane.jsx) maps math coordinates to SVG pixels: screen x = center x + scale × x; screen y = center y − scale × y. Panning changes the center; zooming changes the scale, never the coordinates. [Shared controls, tables and charts](src/components/ApplicationTools.jsx) use HTML and CSS. The [application stylesheet](src/styles/applications.css) reuses theme variables; wide tables scroll locally. No package, lockfile or Vercel config changes.
+5. **Check the models.** [Phase 12 tests](src/tests/applications.test.js) compare independent expected answers, classification, ties, shortages, exact fractions, geometry order and rotation distances. Documentation updates: [README](README.md), this progress log, [dashboard screenshot](docs/screenshots/applications-dashboard.png) and [coordinate plane screenshot](docs/screenshots/geometry-plane.png).
+
+### Verification and manual review checklist
+
+**38 focused tests passed; 445 passed, 0 failed across 11 suites.** Vite production build passed. No lint script is configured. Local browser checks covered fresh and refreshed direct routes, the four preview sliders, editable input types, sample/reset controls, validation, charts, geometry controls and both themes at 375, 820 and 1366 CSS pixels. Maximum-size sales testing exposed page overflow; after the fix the 10 × 10 view scrolled inside the matrix panel. No browser runtime, console or HTTP errors were observed in the final four-route layout checks. Both screenshots are from the local build. This is a Vite static build using the existing SPA rewrite, not a new Vercel deployment.
+
+| Try this locally | Expected result |
+| --- | --- |
+| Open Printing, switch elimination methods and expand substitution. Then make two identical quantity rows with different receipt totals. | Both methods return ₱70 and ₱180 on reset. Incompatible totals give **no solution**, not an estimated price. |
+| Select Manila in Sales. Change a price, then reset. | Its dot product and charts update; original branch totals are ₱306,000, ₱210,000 and ₱315,000. Branch and product revenue both total ₱831,000. |
+| Select an inventory cell, then load the alternate sample. | The first example cell explains 20 + 5 − 8 = 17. The alternate distinguishes −2 oversold from exactly zero; neither is quietly clamped. |
+| In Geometry load the combined sample, play, pause, undo, redo, then fit the shape. | Vertex A follows (2, 3) → (−3, 2) → (−6, 4) → (−3, 5). The table keeps the intermediate steps even when the original outline is hidden. |
+| Enter an invalid quantity or coordinate; switch theme and reopen a route directly on a narrow screen. | Invalid drafts hide dependent results. The route and theme work after refresh. Scenario edits intentionally reset. |
+
+### Ten instructor questions with suggested answers
+
+1. **How can two receipts identify two unknown prices?** Subtract the first equation from twice the second: $3y=540$, so the sketchbook is ₱180. Substitution gives $2x=140$, so the notebook is ₱70.
+2. **Are more receipts always better?** A duplicate order provides no new independent equation. An incompatible duplicate instead proves no single price list fits all orders.
+3. **Why not round each price during elimination?** A third of a peso is not exactly ₱0.33. Early rounding changes the equations. Verify with fractions first, then round for display.
+4. **Why does multiplying quantities by prices produce revenue?** Each row lists one branch's units. Pair units with the matching product prices and sum the pesos. Summing by branch or by product regroups the same sales.
+5. **Why can inventory be added cell by cell?** The three matrices use identical branch and product order. At each position, opening stock plus deliveries minus sales is the net balance. A negative result measures unmet stock.
+6. **How does a rotation preserve size?** The columns $(\cos θ,\sin θ)$ and $(-\sin θ,\cos θ)$ are perpendicular unit vectors. Interpolating the angle keeps them that way at every frame; interpolating endpoints would cut across the circle.
+7. **How do scaling, reflection and shear differ?** Scaling multiplies coordinates independently. Reflecting in the x-axis keeps x and reverses y. A horizontal shear adds a multiple of y to x, so points farther from the axis move farther.
+8. **Why introduce a third coordinate for translation?** Every linear 2 × 2 map sends (0, 0) to (0, 0). With a constant 1, the extra matrix column adds a fixed offset even at the origin.
+9. **Why does order matter?** With column vectors, applying A then B produces B(Ap). From (1, 0), doubling then adding (3, 0) gives (5, 0); adding first then doubling gives (8, 0).
+10. **Which code decides the answer and which draws it?** The pure models call tested fraction and matrix engines without React. React displays their results; SVG reverses the screen y direction so mathematical counterclockwise rotation appears correctly. Zoom does not change any answer.
+
+**Student participation:** Add a test where two branches tie for highest revenue but sell different total numbers of units. Predict both rankings on paper, then test your example against the sales model. The student approved the earlier phases and specified these scenarios; Codex implemented and verified this phase. No student implementation was reported. The student subsequently approved Phase 12.
+
+**Limits and next handoff:** Printing supports 2–10 orders and 2–5 products. Sales and inventory support up to 10 × 10. Geometry supports 3–16 vertices, 12 applied transformations and coordinate/factor magnitudes up to 1000. Non-quarter rotations and screen rendering are approximate; business results remain exact. Browser checks simulate screen sizes, not physical device testing. At the Phase 12 handoff, history and PDF export were left to Phase 13; see the current verification record above.
 
 ## Phase 11 — Interactive practice mode
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { navGroups, scenarios, applications } from '../data/workspace.js';
+import RestoreGate from './RestoreGate.jsx';
 import Navbar from './Navbar.jsx';
 import Sidebar from './Sidebar.jsx';
 
@@ -11,7 +12,7 @@ export default function MainLayout() {
   const path = pathname.replace(/\/$/, '') || '/';
   const page = navGroups.flatMap(group => group.items).find(item => item.path === path);
   const scenario = scenarios.find(item => path === applications.path + '/' + item.id);
-  const title = scenario?.title || page?.title || 'Page not found';
+  const title = scenario?.title || page?.title || (path.startsWith('/history/')?'Calculation History':'Page not found');
   useEffect(() => {
     document.title = title + ' · MatrixMind';
     drawer.current.close();
@@ -35,7 +36,7 @@ export default function MainLayout() {
     </dialog>
     <div className="workspace">
       <Navbar title={title} compact={compact} toggle={() => setCompact(!compact)} openMobile={() => drawer.current.showModal()} />
-      <main id="main" tabIndex="-1"><Outlet /></main>
+      <main id="main" tabIndex="-1"><RestoreGate><Outlet /></RestoreGate></main>
     </div>
   </div>;
 }

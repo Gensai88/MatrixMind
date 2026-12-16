@@ -1,3 +1,4 @@
+import { CaptureTools, useCapture, useRestored } from '../components/CalculationCapture.jsx';
 import { useState } from 'react';
 import SolutionPlayer from '../components/SolutionPlayer.jsx';
 import { Calculator, Shuffle, Eraser } from 'lucide-react';
@@ -61,11 +62,12 @@ function DeterminantResult({ solution: s }) {
 }
 
 export default function DeterminantCalculator({ tool }) {
-  const [size,setSize] = useState(3), [method,setMethod] = useState('elimination');
-  const [line,setLine] = useState('auto'), [example,setExample] = useState(0);
+  const restored=useRestored('determinant'), history=useCapture('determinant');
+  const [size,setSize] = useState(restored?.size ?? 3), [method,setMethod] = useState(restored?.method ?? 'elimination');
+  const [line,setLine] = useState(restored?.line ?? 'auto'), [example,setExample] = useState(restored?.example ?? 0);
   const [solution,setSolution] = useState(null), [error,setError] = useState('');
   function invalidate() { setSolution(null); setError(''); }
-  const draft = useDraft(invalidate);
+  const draft = useDraft(invalidate,restored?.cells);
   function resize(n) {
     invalidate();setSize(n);setLine('auto');
     if (n>expansionLimit) setMethod('elimination');
@@ -80,7 +82,7 @@ export default function DeterminantCalculator({ tool }) {
       const parsed = readMatrix(draft.cells,size,size,false,132);
       if (!parsed.matrix) throw new Error(Object.values(parsed.errors)[0]);
       const [axis,index] = line.split(':');
-      setSolution(calculateDeterminant(parsed.matrix,method,{axis,index:Number(index)}));setError('');
+      setSolution(history.capture(calculateDeterminant(parsed.matrix,method,{axis,index:Number(index)}),{size,method,line,example,cells:draft.cells}));setError('');
     } catch (err) {setSolution(null);setError(err.message);}
   }
   return <><PageIntro page={tool} description="Find the signed scale factor of a square matrix and trace the arithmetic behind it."/>
@@ -100,5 +102,6 @@ export default function DeterminantCalculator({ tool }) {
         {determinantExamples.map((e,i)=><option key={e.name} value={i}>{e.name}</option>)}</select></label><Button onClick={loadExample}>Load example</Button></div>
       {error && <p role="alert" className="input-error">{error}</p>}</section>
     {solution && <DeterminantResult solution={solution}/>}
+    {solution && <CaptureTools capture={history}/>}
   </>;
 }

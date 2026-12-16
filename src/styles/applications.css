@@ -1,0 +1,29 @@
+.application,.application .panel,.app-card {display:grid;align-content:start;gap:1rem;min-width:0}
+.application,.app-cards {margin-top:1rem}
+.application .panel,.app-card,.app-pair>* {min-width:0}
+.app-cards,.app-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}
+.app-card {height:100%}.app-card small,.app-preview label,.app-table caption,.plane-key {color:var(--secondary)}
+.app-card .icon-tile {flex-shrink:0}
+.app-card p {margin:0}.app-preview,.app-stats>div {padding:1rem;border-radius:10px;background:var(--subtle)}
+.app-preview label {display:grid;gap:.35rem}.app-preview input,.application input[type=range] {width:100%;accent-color:var(--purple)}
+.app-scroll,.application .math-line,.application .rref-system {max-width:100%;overflow-x:auto}
+.application .viz-frame {grid-template-columns:minmax(0,1fr)}
+.app-table {width:100%;border-collapse:collapse;text-align:left;font-size:.9rem;font-variant-numeric:tabular-nums}
+.app-table caption {text-align:left;font-weight:650;padding:.4rem 0}.app-table td,.app-table th {border-bottom:1px solid var(--border);padding:.45rem}
+.app-table th {overflow-wrap:anywhere}.app-table thead {background:var(--subtle)}
+.app-table input,.application .field input:not([type=range]),.application select {width:100%;min-width:4.4rem;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:.4rem .55rem}
+.application .field {min-width:0;max-width:100%}.application .field input {max-width:12rem}
+.application .actions {align-items:center;flex-wrap:wrap}.application button[aria-pressed=true],.app-selected {background:var(--active-bg);color:var(--accent)}
+.app-equation {padding:.45rem .75rem;border-radius:8px}.app-equation .math-line {display:inline-block;vertical-align:middle;margin-left:1rem}
+.app-stats {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:.75rem;margin:0}
+.app-stats dt {color:var(--secondary);font-size:.85rem}.app-stats dd {margin:.3rem 0 0;font-weight:700;overflow-wrap:anywhere}
+.app-bars {list-style:none;padding:0;margin:0;display:grid;gap:.5rem}.bar-item {display:grid;width:100%;grid-template-columns:1fr auto;gap:.25rem .5rem;text-align:left;background:var(--subtle);border-radius:6px;padding:.5rem;overflow-wrap:anywhere}
+.app-track {grid-column:1/-1;height:.5rem;border-radius:1rem;background:var(--border);overflow:hidden}.app-track i {display:block;height:100%;background:var(--accent)}
+.stock-cell {display:inline-grid;gap:.15rem;min-width:5rem}.application summary {cursor:pointer;font-weight:650}.app-explanation[open]>div {display:grid;gap:.75rem;margin-top:.75rem}
+.app-plane {width:100%;background:var(--subtle);border:1px solid var(--border);border-radius:10px;touch-action:none;cursor:grab}.app-plane:active {cursor:grabbing}
+.plane-grid {stroke:var(--border)}.plane-axes {stroke:var(--secondary);fill:none}
+.plane-original {fill:none;stroke:var(--muted-icon);stroke-width:3;stroke-dasharray:5 4}
+.plane-result {fill:color-mix(in srgb,var(--accent) 14%,transparent);stroke:var(--accent);stroke-width:2}
+.app-plane {user-select:none}.app-plane text {paint-order:stroke;stroke:var(--subtle);stroke-width:2px}
+.plane-text {fill:var(--text);font:12px 'Inter Variable',sans-serif}.plane-key strong {color:var(--accent);margin-left:.6rem}
+@media(max-width:850px){.app-cards,.app-pair {grid-template-columns:minmax(0,1fr)}}

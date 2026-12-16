@@ -4,9 +4,9 @@
 
 ![React 19](https://img.shields.io/badge/React-19-087ea4) ![Vite 7](https://img.shields.io/badge/Vite-7-646cff) ![React Router 7](https://img.shields.io/badge/React_Router-7-ca4245) ![KaTeX](https://img.shields.io/badge/math_typesetting-KaTeX-297a50)
 
-MatrixMind is a browser-based MATH 018 project for solving linear algebra problems and practicing them independently. Enter integers, decimals or fractions, compare exact solutions, replay operations, or test your reasoning in a practice session. **Phases 0–11 are complete and approved.** Phases 12–15 remain pending.
+MatrixMind is a browser-based MATH 018 project for solving linear algebra problems and practicing them independently. Enter fractions, compare exact solutions, replay operations, or apply matrices to receipts, sales, stock and graphics. **Phases 0–14 are complete and approved.** See the [QA report](docs/QA_REPORT.md) for independent math checks and browser test results.
 
-**[Live demo · MatrixMind on Vercel](https://matrix-mind-two.vercel.app/)** · [Try Practice Mode](https://matrix-mind-two.vercel.app/practice) · [Replay a worked RREF example](https://matrix-mind-two.vercel.app/rref)
+**[Live demo · MatrixMind on Vercel](https://matrix-mind-two.vercel.app/)** · [Real-world applications](https://matrix-mind-two.vercel.app/applications) · [Calculation history](https://matrix-mind-two.vercel.app/history) · [Try Practice Mode](https://matrix-mind-two.vercel.app/practice) · [Replay a worked RREF example](https://matrix-mind-two.vercel.app/rref)
 
 ![MatrixMind dashboard with mathematical tool previews and a Row Operations link](docs/screenshots/dashboard.png)
 
@@ -28,7 +28,7 @@ A student multiplying matrices on paper can get one wrong entry without knowing 
 
 | Area | Status | What that means today |
 | --- | --- | --- |
-| Dashboard and navigation | Completed | Seven clickable KaTeX tool cards; grouped, collapsible sidebar with active links and collapsed tooltips; mobile drawer; breadcrumbs, deep links, and a 404 recovery page. |
+| Dashboard and navigation | Completed | Calculator and practice cards with KaTeX previews; grouped, collapsible sidebar with active links and collapsed tooltips; mobile drawer; breadcrumbs, deep links, and a 404 recovery page. |
 | Responsive interface and theme | Completed | Light and dark themes, locally served Inter font, keyboard focus styles, skip link, reduced-motion support, and a theme preference that survives refresh. Large matrices scroll inside their input panel. |
 | Calculator interfaces | Completed | Five individual routes. Edit, resize (1–10), randomize, and clear drafts. The basic tool changes inputs for addition, subtraction, multiplication, scalar multiplication, and transpose. Determinant and inverse inputs stay square; the systems tool separates equation and variable counts and offers two methods. |
 | Matrix Calculator | Completed | Add, subtract, multiply, scale, or transpose. Inspect any output cell or expand a row of computations. Swap operands, copy exact tab-separated results, or reuse the result as A. Editing inputs dismisses stale results. |
@@ -40,8 +40,9 @@ A student multiplying matrices on paper can get one wrong entry without knowing 
 | Exact fractions and dynamic input | Completed | All calculator grids and the scalar field validate integers, finite decimal strings, and integer ratios. Valid entries simplify on blur; blank matrix cells represent zero except that the Linear System Solver requires each RHS explicitly. Use arrows or Tab to navigate, Enter/Shift+Enter to move down/up, or paste a tab/newline spreadsheet block into the selected cell. Invalid, ragged, or oversized blocks are rejected without a partial paste. Resize first if more cells are needed. |
 | Interactive visualization | Completed | Six workspaces share animated, before-and-after, and written solutions with playback, timelines and classroom presentation controls. |
 | Interactive Practice Mode | Completed | Seeded questions, exact grading, manual RREF/REF, hints, four game modes, local progress, resume and solution replay. |
-| Other learning and information pages | Interface only | Printing costs, hardware sales, and geometric transformation scenario pages; history and recent-calculations empty states; About. |
-| Later tools and activities | Planned | Interactive real-world applications, persistent calculator history, and PDF export. |
+| Real-world applications | Completed | Four editable workspaces with exact business calculations, interactive charts, a polygon studio, and worked examples. |
+| Calculation history | Completed | Save exact inputs, results and steps on this device; search, filter, sort, favorite, annotate, restore or delete records. The dashboard shows the five most recent. |
+| A4 solution worksheets | Completed | Preview, print or download calculator, application and completed practice solutions with configurable detail, notation and pagination. |
 
 ## Technology stack
 
@@ -53,16 +54,18 @@ Versions below are the direct packages in the lockfile for this release.
 | HTML / CSS | Document and styling | Web standards | Semantic controls, responsive layouts, and shared theme variables without a UI framework. |
 | React / React DOM | UI and browser rendering | 19.3.1 | Render reusable calculator panels and update them as the user changes inputs. |
 | Vite / @vitejs/plugin-react | Development and build | 7.3.8 / 5.2.0 | Serve the local app with live updates and build production assets. |
-| Vitest | Development and testing | 4.1.12 | Run the eight mathematical and input regression suites without a browser. |
+| Vitest | Development and testing | 4.1.12 | Run the mathematical, input, practice, application, history and worksheet regression suites. |
 | React Router DOM | Routing | 7.18.7 | Give each tool its own URL while keeping the navigation shell mounted. |
 | KaTeX | Math typesetting | 0.16.47 | Render formula previews and exact per-cell computations; it is not a solver. |
 | Lucide React | Icons | 0.577.0 | Supply consistent navigation and control icons. |
 | @fontsource-variable/inter | Typography | 5.3.2 | Bundle the Inter variable font without a runtime font service. |
-| Browser LocalStorage | Preferences | Browser API | Remember the selected theme on this browser and origin. No backend or account is required. |
+| Browser LocalStorage | Preferences | Browser API | Remember themes, practice state and worksheet preferences on this origin. |
+| IndexedDB / fake-indexeddb | Browser storage / testing | Browser API / 6.2.9 | Keep exact calculation snapshots locally; test transactions without a browser. |
+| jsPDF / html2canvas | PDF export | 4.2.1 / 1.4.1 | Load on demand to render paginated A4 worksheets without sending problems to a server. |
 
 ## How it works
 
-The HTML entry reads the saved theme before the first render. React mounts the application, and the router matches the browser URL to a page inside a shared layout. The sidebar and dashboard read the same tool definitions. Parents pass descriptions, dimensions, and callbacks to child components; local React state holds editable cell strings. Selecting a tool does not run any mathematics.
+The HTML entry reads the saved theme before the first render. React mounts the application, and the router matches the browser URL to a page inside a shared layout. The sidebar and dashboard read the same tool definitions. Parents pass descriptions, dimensions, and callbacks to child components; local React state holds editable cell strings. Calculators wait for an explicit calculation. Application workspaces start with editable examples and update their results as inputs change.
 
 ```mermaid
 flowchart TD
@@ -136,6 +139,32 @@ Start with your matrix, select an operation, and choose source/target rows in th
 
 Form detection does not solve the matrix. REF requires zero rows last and successive leading entries further right. RREF also requires every leading entry to be 1 and all other entries in each pivot column to be zero. Identity and triangular forms are tested only for square arrays. In augmented mode the full matrix and its coefficient block are classified separately.
 
+## Calculation history and printable solutions (Phase 13)
+
+1. Run a calculator, save a manual row-operation session or use a real-world workspace. Open **Calculation History** to search, filter or sort. Favorite an entry or add a note so you can find it again. The dashboard links to the five most recent calculations.
+2. Choose **Restore Calculation** to open the original workspace with its saved inputs. Restoring or changing the display does not create another record; deliberately running a new calculation does. History is stored in this browser at this site address, not in a user account.
+3. Choose **Download PDF** from a result, saved entry or completed practice review. Select the detail, number format, notation, orientation and optional sections; generate a preview, then print or download it. Optional document identification is not saved as a preference. Practice answers are not exposed by an export during an active exam.
+4. For a hand-check, reduce the augmented rows `2, 3 | 4` and `3, 2 | 7` in RREF. In a detailed fraction worksheet, inspect each resulting matrix and check the reported solution: substituting $x=13/5$ and $y=-2/5$ gives 4 and 7 respectively.
+
+[See an actual A4 worksheet page](docs/screenshots/solution-worksheet.png) · [Verification, sample files and review checklist](PROJECT_PROGRESS.md#phase-13--calculation-history-and-pdf-export)
+
+## Real-world applications (Phase 12)
+
+Open **Learning → Real-World Applications**. Every workspace has editable fictional data, a reset, a second sample and an expandable mathematical explanation.
+
+| Workspace and route | What to try |
+| --- | --- |
+| Printing · `/applications/printing` | The receipt system $2x+y=320$, $x+2y=430$ gives a ₱70 notebook and a ₱180 sketchbook. Switch elimination methods or edit a receipt, then substitute the prices back into the orders. |
+| Sales · `/applications/gaming` | Multiply the quantity matrix by the price column. Quezon City earns $5(30000)+8(15000)+12(3000)=306000$ pesos. Manila and Makati earn ₱210,000 and ₱315,000, giving ₱831,000 in all. Select a branch bar to see its dot product. |
+| Geometry · `/applications/geometry` | Load the sample: rotating (2, 3) by 90° gives (−3, 2); doubling gives (−6, 4); translating by (3, 1) gives (−3, 5). With column vectors the matrix is **translation × scaling × rotation**. Undo and replay to see the difference between each stage. |
+| Inventory · `/applications/inventory` | Final stock = initial + deliveries − sold. Select the first cell: $20+5-8=17$. Load the alternate sample to compare an oversold item with one that is exactly out of stock. |
+
+Business calculations retain exact fractions; only displayed currency rounds to centavos. Arbitrary rotations approximate sine and cosine to 12 decimal places; integer quarter-turns are exact. Unsaved edits are temporary; restore a saved application record to revisit its inputs. Charts use HTML/CSS, and the coordinate plane uses SVG; no external chart library or service is required. See the [Phase 12 walkthrough, manual checks and defense questions](PROJECT_PROGRESS.md#phase-12--real-world-applications).
+
+![Four interactive application cards and their mathematical previews](docs/screenshots/applications-dashboard.png)
+
+![Original and transformed triangle in the geometry studio](docs/screenshots/geometry-plane.png)
+
 ## Interactive Practice Mode (Phase 11)
 
 Open **Practice Mode** in the Learning menu. Choose a topic, difficulty and mode, then **Start Practice**. Topics cover addition, subtraction, multiplication, scalar multiplication, transpose, elementary row operations, RREF, Gaussian elimination, linear systems, determinants and inverses. **Mixed Practice** draws from all eleven.
@@ -169,6 +198,13 @@ Calculate a result in any calculator, or start a manual row workspace and apply 
 ![Classroom view showing a row replacement before and after, with the exact multiplier and clickable pivot timeline](docs/screenshots/solution-player.png)
 
 ## Screenshots
+
+<details>
+<summary>View a generated A4 solution worksheet</summary>
+
+![Sample A4 solution with the calculation and worked steps](docs/screenshots/solution-worksheet.png)
+
+</details>
 
 ![Original matrix and inverse with both independently verified identity products and selectable dot products](docs/screenshots/inverse-calculator.png)
 
@@ -205,7 +241,9 @@ MatrixMind/
 │   ├── styles/          Theme, layout, and page stylesheets
 │   ├── math/            Exact fractions, matrix/row operations, RREF, systems, determinants and inverses
 │   ├── practice/        Problem generation, exact grading, hints, sessions and local storage
-│   ├── tests/           Ten Vitest suites covering mathematics, inputs, visualization and practice
+│   ├── applications/    Business models and geometric transformations built on the math engines
+│   ├── services/        IndexedDB records, worksheet content, print layout and PDF generation
+│   ├── tests/           Thirteen suites including applications, history and worksheet regressions
 │   ├── utils/           Matrix input/output, fraction notation, manual session state
 │   ├── App.jsx          Route definitions
 │   └── main.jsx         React entry point
@@ -221,7 +259,7 @@ MatrixMind/
 
 ## Installation and setup
 
-Use **Node.js 22.12 or later in the 22.x line** and npm (normally bundled with Node). The Phase 9 release was verified on Node 22.23.5 and npm 12.2.0; the project does not pin an npm version. Use Git if cloning; downloading and extracting the GitHub source ZIP does not require Git. No credentials or environment file are needed to run the app.
+Use **Node.js 22.12 or later in the 22.x line** and npm (normally bundled with Node). The Phase 14 release was verified on Node 22.23.5 and npm 12.2.0; the project does not pin an npm version. Use Git if cloning; downloading and extracting the GitHub source ZIP does not require Git. No credentials or environment file are needed to run the app.
 
 ```sh
 git clone https://github.com/Gensai88/MatrixMind.git
@@ -240,12 +278,18 @@ Open **http://127.0.0.1:5173/** and leave the terminal running. Stop the server 
 | `npm install` | Install dependencies during development; review lockfile changes if dependencies change. |
 | `npm run dev` | Start the loopback development server with live updates. |
 | `npm run build` | Generate the production site in the ignored `dist/` directory. |
-| `npm test` | Run all ten Vitest suites once. Focus on practice with `npm test -- src/tests/practice.test.js`. |
+| `npm test` | Run all 13 Vitest suites once. For Phase 13: `npm test -- src/tests/calculationHistory.test.js src/tests/worksheet.test.js`. |
 | `npm run preview` | Serve the production build locally; open the URL printed by Vite. |
 
-No lint script is configured.
+No lint script is configured. The release checks used standalone ESLint 9 with JSX parsing and targeted correctness rules (see the [QA report](docs/QA_REPORT.md)).
 
 ## Testing
+
+**Phase 14 local verification:** 479 tests passed, 0 failed across 13 suites; production build passed. Verified eight exam answers independently, exercised seven browser workflows, checked seven viewport sizes, and rendered 15 PDF samples (74 pages). The audit fixed damaged-record restoration and dense PDF tables crossing into the footer, and reduced the dashboard JavaScript payload. See the [QA report, limitations and preliminary rubric](docs/QA_REPORT.md).
+
+**Phase 13 local verification:** 26 focused history and worksheet tests passed; **471 passed, 0 failed across 13 suites**. The production build passed. Browser checks covered restore across ten workspaces, refresh persistence, history management and exam export gating. Four downloaded PDFs matched their previews byte-for-byte; all 33 pages were rendered for visual inspection.
+
+**Phase 12 local verification:** 38 application tests passed; **445 passed, 0 failed across 11 suites** including all previous tests. Production build passed. No lint command is configured.
 
 **Approved Phases 10–11 release:** 407 tests passed, 0 failed across 10 suites, including 89 focused visualization and practice tests. The production build passed. No lint command is configured. Coverage includes keyboard shortcuts after a focused playback button becomes disabled.
 
@@ -268,7 +312,8 @@ For worked examples, per-phase file inventories and manual checklists, see [PROJ
 
 - Inputs support up to 10 rows and 10 coefficient columns, with an additional RHS for a system or a second square block for inversion. Cofactor, permutation and adjugate walkthroughs stop at order 5.
 - Decimal view rounds to six places when necessary; comparisons, verification and copied results use exact fractions. Enter fixed-point decimals or integer ratios, not scientific notation or free-text equations.
-- Calculator walkthroughs are session state, not saved calculation history. Practice records and presentation/theme preferences survive refresh when browser storage is available. Interactive real-world scenarios, persistent calculator history and PDF export are not implemented.
+- History is browser- and origin-specific. Changing ports, browsers or devices does not transfer records; clearing site data removes them. Available storage depends on the browser. A PDF is a worksheet, not a restorable backup.
+- The PDF body is rendered as images, so text selection, search and screen-reader access are limited. Detailed solutions can span many pages; printing depends on the browser’s PDF viewer. The export bundle loads on demand.
 - The earlier publication recorded a [KaTeX advisory](https://github.com/advisories/GHSA-238p-pmpm-9mq7). The renderer receives internal notation templates and validated numbers, not user-authored TeX. A dependency upgrade and retest remain separate work.
 
 ## Development roadmap
@@ -285,9 +330,9 @@ For worked examples, per-phase file inventories and manual checklists, see [PROJ
 - [x] Phase 9 — Matrix Inverse Calculator
 - [x] Phase 10 — Interactive Mathematical Visualization (approved)
 - [x] Phase 11 — Interactive Practice Mode (approved)
-- [ ] Phase 12 — Real-World Applications
-- [ ] Phase 13 — Calculation History and PDF Export
-- [ ] Phase 14 — Testing and Optimization
+- [x] Phase 12 — Real-World Applications (approved)
+- [x] Phase 13 — Calculation History and PDF Export (approved)
+- [x] Phase 14 — Testing and Optimization (approved)
 - [ ] Phase 15 — Documentation and Presentation Preparation
 
 ## Contributing

@@ -1,3 +1,4 @@
+import { CaptureTools, useCapture, useRestored } from '../components/CalculationCapture.jsx';
 import { useState } from 'react';
 import { Calculator, Eraser, Shuffle } from 'lucide-react';
 import Button from '../components/Button.jsx';
@@ -13,10 +14,11 @@ import '../styles/rref.css';
 import '../styles/determinant.css';
 
 export default function InverseCalculator({ tool }) {
-  const [size,setSize] = useState(2), [method,setMethod] = useState('jordan'), [example,setExample] = useState(0);
+  const restored=useRestored('inverse'), history=useCapture('inverse');
+  const [size,setSize] = useState(restored?.size ?? 2), [method,setMethod] = useState(restored?.method ?? 'jordan'), [example,setExample] = useState(restored?.example ?? 0);
   const [solution,setSolution] = useState(null), [error,setError] = useState('');
   function invalidate() {setSolution(null);setError('');}
-  const draft = useDraft(invalidate);
+  const draft = useDraft(invalidate,restored?.cells);
   function resize(n) { invalidate();setSize(n);if(n>expansionLimit) setMethod('jordan'); }
   function loadExample() {
     const rows = inverseExamples[example].rows;
@@ -27,7 +29,7 @@ export default function InverseCalculator({ tool }) {
     try {
       const parsed = readMatrix(draft.cells,size,size,false,132);
       if (!parsed.matrix) throw new Error(Object.values(parsed.errors)[0]);
-      setSolution(calculateInverse(parsed.matrix,method));setError('');
+      setSolution(history.capture(calculateInverse(parsed.matrix,method),{size,method,example,cells:draft.cells}));setError('');
     } catch (err) {setSolution(null);setError(err.message);}
   }
   return <><PageIntro page={tool} description="Undo a square matrix transformation and verify the inverse in both multiplication orders."/>
@@ -43,5 +45,6 @@ export default function InverseCalculator({ tool }) {
         {inverseExamples.map((sample,i)=><option key={sample.name} value={i}>{sample.name}</option>)}</select></label><Button onClick={loadExample}>Load example</Button></div>
       {error && <p className="input-error" role="alert">{error}</p>}</section>
     {solution && <InverseResult solution={solution}/>}
+    {solution && <CaptureTools capture={history}/>}
   </>;
 }

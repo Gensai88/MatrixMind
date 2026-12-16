@@ -1,3 +1,4 @@
+import { CaptureTools, useCapture, useRestored } from '../components/CalculationCapture.jsx';
 import { useState } from 'react';
 import { ArrowRightLeft, Calculator, Eraser, Shuffle, Sigma } from 'lucide-react';
 import PageIntro from '../components/PageIntro.jsx';
@@ -23,17 +24,18 @@ function parsedDraft(draft, shape, label) {
 }
 
 export default function MatrixCalculator({ tool }) {
-  const [operation, setOperation] = useState('Addition');
-  const [left, setLeft] = useState({ rows: 2, cols: 2 });
-  const [right, setRight] = useState({ rows: 2, cols: 2 });
-  const [scalar, setScalar] = useState('');
+  const restored=useRestored('matrix'), history=useCapture('matrix');
+  const [operation, setOperation] = useState(restored?.operation ?? 'Addition');
+  const [left, setLeft] = useState(restored?.left ?? { rows: 2, cols: 2 });
+  const [right, setRight] = useState(restored?.right ?? { rows: 2, cols: 2 });
+  const [scalar, setScalar] = useState(restored?.scalar ?? '');
   const [solution, setSolution] = useState(null);
   const [selected, setSelected] = useState([0, 0]);
-  const [format, setFormat] = useState('Fraction');
+  const [format, setFormat] = useState(restored?.format ?? 'Fraction');
   const [error, setError] = useState('');
 
   function invalidate() { setSolution(null); setError(''); }
-  const a = useDraft(invalidate), b = useDraft(invalidate);
+  const a = useDraft(invalidate,restored?.a), b = useDraft(invalidate,restored?.b);
   const product = operation === 'Multiplication';
   const scaling = operation === 'Scalar multiplication';
   const binary = !scaling && operation !== 'Transpose';
@@ -73,7 +75,7 @@ export default function MatrixCalculator({ tool }) {
       const second = binary ? parsedDraft(b, right, 'Matrix B') : null;
       if (missingScalar) throw new Error('Enter a scalar. Use 0 if you want the zero matrix.');
       if (scaling && scalarInput.error) throw new Error('Scalar: ' + scalarInput.error);
-      setSolution(calculateMatrix(operation, first, second, scalarInput.value));
+      setSolution(history.capture(calculateMatrix(operation, first, second, scalarInput.value),{ operation,left,right,scalar,a:a.cells,b:b.cells,format }));
       setSelected([0, 0]);
       setError('');
     } catch (problem) {
@@ -123,5 +125,5 @@ export default function MatrixCalculator({ tool }) {
     {solution ? <MatrixResult solution={solution} selected={selected} onSelect={setSelected}
       onReuse={reuse} format={format} setFormat={setFormat} /> :
       <section className="panel"><h2>Result</h2><EmptyState icon={Sigma} title="No result yet">Choose Calculate to see the answer and explore how each entry was obtained.</EmptyState></section>}
-    </div></>;
+    </div>{solution && <CaptureTools capture={history}/>}</>;
 }

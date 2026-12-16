@@ -8,8 +8,8 @@ export function Dimension({ label, value, onChange }) {
     {sizes.map(n => <option key={n}>{n}</option>)}</select></label>;
 }
 // Keep the text editable while the student is midway through typing a fraction.
-export function useDraft(onChange) {
-  const [cells, setCells] = useState({});
+export function useDraft(onChange, initialCells = {}) {
+  const [cells, setCells] = useState(initialCells);
   const [pasteError, setPasteError] = useState('');
   function update(patch) {
     onChange?.();

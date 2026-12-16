@@ -1,3 +1,4 @@
+import { CaptureTools, useCapture, useRestored } from '../components/CalculationCapture.jsx';
 import { useState } from 'react';
 import { Calculator, Shuffle, Eraser } from 'lucide-react';
 import Button from '../components/Button.jsx';
@@ -12,14 +13,15 @@ import '../styles/rref.css';
 
 const maxChars = 132; // Room for two signed 64-digit integers and a slash.
 export default function RrefCalculator({ tool }) {
-  const [rows, setRows] = useState(3);
-  const [cols, setCols] = useState(3);
-  const [augmented, setAugmented] = useState(false);
-  const [example, setExample] = useState(0);
+  const restored=useRestored('rref'), history=useCapture('rref');
+  const [rows, setRows] = useState(restored?.rows ?? 3);
+  const [cols, setCols] = useState(restored?.cols ?? 3);
+  const [augmented, setAugmented] = useState(restored?.augmented ?? false);
+  const [example, setExample] = useState(restored?.example ?? 0);
   const [solution, setSolution] = useState(null);
   const [error, setError] = useState('');
   function invalidate() { setSolution(null); setError(''); }
-  const draft = useDraft(invalidate);
+  const draft = useDraft(invalidate,restored?.cells);
   const width = cols + Number(augmented);
 
   function loadExample() {
@@ -35,7 +37,7 @@ export default function RrefCalculator({ tool }) {
     const parsed = readMatrix(draft.cells, rows, width, augmented, maxChars);
     try {
       if (!parsed.matrix) throw new Error(Object.values(parsed.errors)[0]);
-      setSolution(calculateRREF(parsed.matrix, augmented));
+      setSolution(history.capture(calculateRREF(parsed.matrix, augmented),{rows,cols,augmented,cells:draft.cells,example}));
       setError('');
     } catch (err) { setSolution(null); setError(err.message); }
   }
@@ -58,5 +60,6 @@ export default function RrefCalculator({ tool }) {
       {error && <p role="alert" className="input-error">{error}</p>}
     </section>
     {solution && <RrefSolution solution={solution} />}
+    {solution && <CaptureTools capture={history}/>}
   </>;
 }
